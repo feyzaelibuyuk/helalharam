@@ -19,3 +19,7 @@ Son web çıktısı bağımsız izole HTTP kontrolünde TR/EN/AR, kalıcılık, 
 Mobil dil seçimi/restart/izin pencereleri ve RTL dokunma akışları kullanıcıyla elle doğrulanmalı. Tüm ekranlar çevrilmediği için Trello 24 henüz tamamlanmaz.
 
 Son Android TestBuild 0 hata ve mevcut 4 XA4301 OCR uyarısıyla tamamlandı. Güncel APK emülatöre başarıyla kuruldu; hata ayıklayıcı olmadan açılışta işlem çalışıyor ve AndroidRuntime çökme kaydı yok. Dil seçme/uygulama yeniden açma dokunma testi henüz yapılmadı.
+
+Profil ekranındaki beslenme tercihleri, keşif araçları, bildirim açıklaması, eski kişisel not uyarısı, bağlantı kontrolü ve sürüm satırı TR/EN/AR kaynak anahtarlarına taşındı. Menü, Deneyimler ve Profil sekme sayfalarına seçili dilin metin yönü açıkça uygulanır. Bu yalnız Profil sekmesindeki metinlerin kapsamını iyileştirir; Menü, Deneyimler, detay ve diğer alt ekranların çevirisi ile mobil dil seçimi/yeniden açma/RTL dokunma testi hâlâ açıktır. Trello 24 tamamlanmış sayılmaz.
+
+29 Kasım 2026: Android C# derlemesi `helalharam.dll` üretti. Tam APK paketlemesi, kullanıcı profilindeki `textrecognitionkorean-16.0.1.aar` dosyasının ZIP olmamasıyla durdu. Ayrı geçici indirme önbelleğiyle tekrar denemede indirme tamamlanmadı; global bozuk dosyaya dokunulmadı. Bu değişiklik için APK veya Android ekran doğrulaması yapılmış sayılmaz.

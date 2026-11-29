@@ -39,7 +39,7 @@ public sealed class HomePage : TabbedPage
 
     private ContentPage Page(string title, VerticalStackLayout stack) => new()
     {
-        Title = title, BackgroundColor = Color.FromArgb("#F4F7F2"),
+        Title = title, BackgroundColor = Color.FromArgb("#F4F7F2"), FlowDirection = Ui.Direction,
         Content = new ScrollView { Content = stack }
     };
     private VerticalStackLayout Stack(string heading, string description) => new()
@@ -106,15 +106,15 @@ public sealed class HomePage : TabbedPage
     private ContentPage Profile()
     {
         var stack = Stack(Ui.T("profileHeading"), Ui.T("profileIntro"));
-        stack.Add(Group("Beslenme tercihlerim", Text(Ui.T("profileLimit")),
-            Action("Alerjen / diyet tercihleri", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new FoodPreferencesPage())))));
-        stack.Add(Group("Keşif araçları",
-            Action("Etiket / menü çevirisi", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TranslationPage()))),
-            Action("Harita ve seyahat", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage()))),
-            Action("Sertifika kaynakları / belge inceleme", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CertificateEvidencePage())))));
+        stack.Add(Group(Ui.T("profileDietGroup"), Text(Ui.T("profileLimit")),
+            Action(Ui.T("profileAllergenSettings"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new FoodPreferencesPage())))));
+        stack.Add(Group(Ui.T("profileExploreGroup"),
+            Action(Ui.T("profileTranslation"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TranslationPage()))),
+            Action(Ui.T("profileTravel"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage()))),
+            Action(Ui.T("profileCertificates"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CertificateEvidencePage())))));
         stack.Add(Group(Ui.T("notifications"),
-            Text("Topluluk paylaşımlarının durum değişikliklerini ekranı açınca kontrol edebilirsiniz. Arka plan telefon bildirimi gönderilmez."),
-            Action("İnceleme bildirimlerini aç", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true))))));
+            Text(Ui.T("profileNotificationInfo")),
+            Action(Ui.T("profileReviewNotifications"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true))))));
         var uiLanguage = new Picker { Title = Ui.T("language"), ItemsSource = new[] { "Türkçe", "English", "العربية" }, SelectedIndex = Array.IndexOf(HelalRehber.Shared.UiCatalog.Languages, Ui.Language) };
         var apply = Action(Ui.T("applyLanguage"), async (_, _) => {
             if (uiLanguage.SelectedIndex < 0) return;
@@ -124,15 +124,15 @@ public sealed class HomePage : TabbedPage
         });
         stack.Add(Group(Ui.T("language"), uiLanguage, Text(Ui.T("languageNote")), apply));
         if(Ui.Language != "tr") stack.Add(Text(Ui.T("scope")));
-        var personal = new Entry { Placeholder = "Eski not alanı — otomatik filtre değildir", Text = Preferences.Default.Get("avoid", "") };
+        var personal = new Entry { Placeholder = Ui.T("profileLegacyNote"), Text = Preferences.Default.Get("avoid", "") };
         var feedback = Text("");
-        stack.Add(Group("Özel notum", Text("Otomatik değerlendirme için yukarıdaki alerjen / diyet tercihlerini kullanın."), personal,
+        stack.Add(Group(Ui.T("profilePersonalNote"), Text(Ui.T("profileLegacyNoteInfo")), personal,
             Action(Ui.T("savePreferences"), (_, _) => { Preferences.Default.Set("avoid", personal.Text ?? ""); feedback.Text = Ui.T("preferencesSaved"); }), feedback));
-        stack.Add(Group("Uygulama",
+        stack.Add(Group(Ui.T("profileApplication"),
             Action(Ui.T("feedbackAction"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new FeedbackPage()))),
             Action(Ui.T("privacy"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new PrivacyPage()))),
-            Action("Bağlantıyı kontrol et", async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ConnectionCheckPage()))),
-            Text($"Sürüm: {AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})"), Text(Ui.T("testSetup"))));
+            Action(Ui.T("profileConnectionCheck"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ConnectionCheckPage()))),
+            Text(Ui.F("profileVersion", AppInfo.Current.VersionString, AppInfo.Current.BuildString)), Text(Ui.T("testSetup"))));
         return Page(Ui.T("profile"), stack);
     }
 }
