@@ -35,7 +35,7 @@ public sealed class OcrPage : ContentPage
         Title = Ui.T("ocrTitle");
         BackgroundColor = Color.FromArgb("#F4F7F2");
         mode.SelectedIndex = selectedMode;
-        var stack = new VerticalStackLayout { Padding = 22, Spacing = 14 };
+        var stack = new VerticalStackLayout { Padding = 22, Spacing = 14, FlowDirection = Ui.Direction };
         stack.Add(new Label { Text = Ui.T("ocrHeading"), FontSize = 25, TextColor = Color.FromArgb("#166456") });
         stack.Add(new Label { Text = Ui.T("ocrIntro") });
         stack.Add(mode); stack.Add(script);
@@ -51,7 +51,7 @@ public sealed class OcrPage : ContentPage
         confirm.Add(new Label { Text = Ui.T("reviewed"), VerticalOptions = LayoutOptions.Center, LineBreakMode = LineBreakMode.WordWrap }, 1, 0);
         stack.Add(new Label { Text = Ui.T("ocrCoverage") });
         stack.Add(confirm); stack.Add(analyze);
-        var translate=new Button { Text="Metnin tamamını çevir (etiket / menü)" };
+        var translate=new Button { Text=Ui.T("ocrTranslateButton") };
         translate.Clicked+=async(_,_)=>{ if(busy)return; await Navigation.PushAsync(new TranslationPage(text.Text??"",Language=="other" ? "auto" : Language,mode.SelectedIndex)); };
         stack.Add(translate);stack.Add(results);
         stack.Add(new Label { Text = Ui.T("ocrPrivacy") });
@@ -92,13 +92,13 @@ public sealed class OcrPage : ContentPage
         try
         {
             if (useCamera && !MediaPicker.Default.IsCaptureSupported)
-            { status.Text = "Bu cihazda fotoğraf çekilemiyor. Galeriden seçebilir veya metni yazabilirsiniz."; return; }
+            { status.Text = Ui.T("ocrCameraUnavailable"); return; }
             FileResult? photo;
             if (useCamera)
-                photo = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = "Etiket veya menü" });
+                photo = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions { Title = Ui.T("ocrCameraTitle") });
             else
             {
-                var photos = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { Title = "Etiket veya menü seç", SelectionLimit = 1 });
+                var photos = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions { Title = Ui.T("ocrPhotoPickerTitle"), SelectionLimit = 1 });
                 photo = photos.FirstOrDefault();
             }
             if (photo is null) { status.Text = Ui.T("photoCancelled"); return; }
@@ -113,7 +113,7 @@ public sealed class OcrPage : ContentPage
             if (string.IsNullOrWhiteSpace(recognized))
             { status.Text = Ui.T("readFailed") + "\n" + Ui.T("ocrPreviousKept"); return; }
             if (recognized.Length > 12000)
-            { status.Text = "Okunan metin çok uzun. Yalnız içindekiler veya menü bölümünün fotoğrafını seçin. " + Ui.T("ocrPreviousKept"); return; }
+            { status.Text = Ui.T("ocrTextTooLong") + " " + Ui.T("ocrPreviousKept"); return; }
             // Commit the matching text/preview together only after successful recognition.
             // A failed or cancelled new image must never erase edited text or pair it with another photo.
             preview.Source = ImageSource.FromStream(() => new MemoryStream(data, writable: false));
@@ -140,9 +140,10 @@ public sealed class OcrPage : ContentPage
             try {
                 await DeviceFoodPreferences.AppendAsync(this,results,text.Text,Language);
                 lifetime.Token.ThrowIfCancellationRequested();
+                results.Add(new Label { Text=Ui.T("menuQuestionsTurkishNote") });
                 results.Add(new Label { Text = MenuQuestions.Prepare(text.Text, Language) });
-                var cardsButton=new Button {Text="Çok dilli soru kartları ve seslendirme"};cardsButton.Clicked+=async(_,_)=>await Navigation.PushAsync(new QuestionCardsPage());results.Add(cardsButton);
-                status.Text="İşletmeye sorulabilecek sorular hazırlandı.";
+                var cardsButton=new Button {Text=Ui.T("ocrQuestionCardsButton")};cardsButton.Clicked+=async(_,_)=>await Navigation.PushAsync(new QuestionCardsPage());results.Add(cardsButton);
+                status.Text=Ui.T("ocrQuestionsReady");
             }catch(OperationCanceledException){}finally{SetBusy(false);}
             return;
         }
@@ -161,11 +162,11 @@ public sealed class OcrPage : ContentPage
             results.Add(new Label { Text = assessment.Summary });
             results.Add(new Label { Text = assessment.Coverage });
             foreach (var finding in assessment.Findings ?? [])
-                results.Add(new Label { Text = $"{finding.Ingredient} · {finding.MatchedText}\n{finding.Reason}\nKaynak: {finding.SourceTitle}\n{finding.SourceUrl}" });
-            results.Add(new Label { Text = $"{assessment.Profile}\n{assessment.RuleVersion}\nBu metin analizi sertifika doğrulaması değildir. Şüpheli paket içeriği için uygunluk doğrulanamaz.\n{HelalHaram.Shared.PrivacyNotice.Limits}" });
+                results.Add(new Label { Text = $"{finding.Ingredient} · {finding.MatchedText}\n{finding.Reason}\n{Ui.T("ocrSourceLabel")}: {finding.SourceTitle}\n{finding.SourceUrl}" });
+            results.Add(new Label { Text = $"{assessment.Profile}\n{assessment.RuleVersion}\n{Ui.T("ocrAnalysisDisclaimer")}\n{HelalHaram.Shared.PrivacyNotice.Limits}" });
         }
-        catch (OperationCanceledException) { if (visible) status.Text = "İstek tamamlanamadı. Tekrar deneyin."; }
-        catch (Exception) { status.Text = "İçerik analizi alınamadı. İnternet ve analiz sunucusu bağlantısını kontrol edip tekrar deneyin. Bu hata uygunluk sonucu değildir."; }
+        catch (OperationCanceledException) { if (visible) status.Text = Ui.T("ocrRequestFailed"); }
+        catch (Exception) { status.Text = Ui.T("ocrAnalysisFailed"); }
         finally { SetBusy(false); }
     }
     private sealed class Assessment

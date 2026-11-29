@@ -30,6 +30,8 @@ Topluluk, Paylaşımlarım, yeni paylaşım ve bildirim sayfalarının sabit web
 
 Sertifika kaynakları ve isteğe bağlı belge formu ekranındaki sabit açıklama, seçimler, alanlar, dosya/kamera durumları ve doğrulama mesajları TR/EN/AR oldu; Arapça yönü uygulanır. Kuruluş adları/kodları ve kullanıcı seçtiği dosya adı değiştirilmez. Sertifika incelemesi yöneticiye özeldir; kullanıcıya otomatik helal/sertifika onayı verilmez. Diğer alt ekranlar ve mobil dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açık işlerdir.
 
+Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğrulama, servis uyarıları, sonuç başlıkları ve güvenlik açıklamaları TR/EN/AR oldu. OCR ekranındaki kalan kamera/seçim, analiz durumu ve menü soru kartı eylemleri de çevrildi. OCR/çeviri metni, analiz bulguları, ürün adları ve kaynak içeriği otomatik çevrilmez; çeviri kaynağı ve hedefi kendi yönünde gösterilir. Emülatör üzerinde dil seçimi ve RTL görünümü ayrıca kontrol edilmelidir.
+
 29 Kasım 2026: Android C# derlemesi `helalharam.dll` üretti. Tam APK paketlemesi, kullanıcı profilindeki `textrecognitionkorean-16.0.1.aar` dosyasının ZIP olmamasıyla durdu. Ayrı geçici indirme önbelleğiyle tekrar denemede indirme tamamlanmadı; global bozuk dosyaya dokunulmadı. Bu değişiklik için APK veya Android ekran doğrulaması yapılmış sayılmaz.
 
 29 Kasım 2026: Ürün ve yemek detay ekranları için Android `Compile` hedefi başarıyla tamamlandı. Bu derleme tam APK üretimi veya emülatörde görsel/doğrultu kontrolü değildir.
@@ -39,3 +41,5 @@ Sertifika kaynakları ve isteğe bağlı belge formu ekranındaki sabit açıkla
 29 Kasım 2026: Topluluk web sayfaları için `dotnet build BlazorApp1/BlazorApp1.csproj --no-restore` başarıyla tamamlandı (0 hata, 0 uyarı). Android `Compile` hedefi de başarıyla tamamlandı. Bu kontroller emülatörde RTL, cookie aktarımı veya gönderim akışını elle doğrulamaz.
 
 29 Kasım 2026: Sertifika formu yerelleştirme değişikliğinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK üretimi ve kamera/dosya seçme akışı cihazda doğrulanmadı.
+
+29 Kasım 2026: OCR/çeviri ekranı değişikliğinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK üretimi ve ekrandaki dil/yön davranışı emülatörde doğrulanmadı.
