@@ -1,39 +1,47 @@
-﻿@page "/ingredients"
+@page "/ingredients"
 @using BlazorApp1.Services
 @using HelalHaram.Shared
 
-<PageTitle>İçerik değerlendirmesi | Helal mi?</PageTitle>
-<main class="app-shell">
-    <header class="topbar"><a class="brand" href="/">← Kataloğa dön</a><span class="beta-pill">İÇERİK İNCELE</span></header>
-    <section class="hero"><h1>İçindekileri incele.</h1>
-        <p>Etiket metnini yaz ve gerçek dilini seç. İnceleme yerel sunucuda yapılır; bu form metni Open Food Facts'e göndermez.</p>
-        <p>Metin sayfa adresine ve tarayıcı geçmişine eklenir. Kişisel bilgi yazmayın. <a href="/privacy">Veriler nasıl işlenir?</a></p>
-        <p>@PrivacyNotice.Limits</p>
+<PageTitle>@Ui.T("ingredientsPageTitle")</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar"><a class="brand" href="/">@Ui.T("ingredientsBackCatalog")</a><span class="beta-pill">@Ui.T("ingredientsBadge")</span></header>
+    <section class="hero">
+        <h1>@Ui.T("ingredientsHeading")</h1>
+        <p>@Ui.T("ingredientsIntro")</p>
+        <p>@Ui.T("ingredientsUrlPrivacy") <a href="/privacy">@Ui.T("ingredientsPrivacyLink")</a></p>
+        <p>@Ui.T("ingredientsLimits")</p>
         <form method="get" action="/ingredients">
-            <label for="ingredient-text">İçindekiler</label>
+            <label for="ingredient-text">@Ui.T("ingredientsTextLabel")</label>
             <textarea id="ingredient-text" name="text" maxlength="12000" rows="5" style="width:100%">@Text</textarea>
-            <label for="ingredient-language">Metnin dili</label>
+            <label for="ingredient-language">@Ui.T("ingredientsTextLanguage")</label>
             <select id="ingredient-language" name="language" value="@Language">
-                <option value="tr" selected="@(Language == "tr")">Türkçe</option>
-                <option value="en" selected="@(Language == "en")">İngilizce</option>
-                <option value="fr" selected="@(Language == "fr")">Fransızca</option>
-                <option value="de" selected="@(Language == "de")">Almanca</option>
-                <option value="other" selected="@(Language == "other")">Diğer / bilinmiyor</option>
+                <option value="tr" selected="@(Language == "tr")">@Ui.T("ingredientsLangTurkish")</option>
+                <option value="en" selected="@(Language == "en")">@Ui.T("ingredientsLangEnglish")</option>
+                <option value="fr" selected="@(Language == "fr")">@Ui.T("ingredientsLangFrench")</option>
+                <option value="de" selected="@(Language == "de")">@Ui.T("ingredientsLangGerman")</option>
+                <option value="other" selected="@(Language == "other")">@Ui.T("ingredientsLangOther")</option>
             </select>
-            <button type="submit" class="search-button">İçeriği değerlendir</button>
+            <button type="submit" class="search-button">@Ui.T("ingredientsEvaluateButton")</button>
         </form>
     </section>
     @if (Text is not null)
     {
         var evaluation = IngredientEvaluator.Evaluate(Text, Language);
         <BlazorApp1.Components.Shared.FoodPreferencePanel Text="@Text" Language="@Language"/>
-        <section class="catalog-section"><h2>Helal kural sonucu: @evaluation.Status</h2><p class="ingredients">@evaluation.Summary</p>
-            <p class="ingredients">@evaluation.Profile · @evaluation.RuleVersion</p><p class="ingredients">@evaluation.Coverage</p>
+        <section class="catalog-section">
+            <h2>@Ui.T("ingredientsRuleResult"): @evaluation.Status</h2>
+            <p class="ingredients">@evaluation.Summary</p>
+            <p class="ingredients">@evaluation.Profile · @evaluation.RuleVersion</p>
+            <p class="ingredients">@evaluation.Coverage</p>
+            <p>@Ui.T("ingredientsFindingsLanguageNote")</p>
             <div class="card-grid">
                 @foreach (var finding in evaluation.Findings)
                 {
-                    <article class="info-card"><h3>@finding.Ingredient</h3><p class="ingredients">Etikette eşleşen: @finding.MatchedText</p>
-                        <p class="ingredients">@finding.Reason</p><a href="@finding.SourceUrl" target="_blank" rel="noopener noreferrer">@finding.SourceTitle ↗</a>
+                    <article class="info-card">
+                        <h3>@finding.Ingredient</h3>
+                        <p class="ingredients">@Ui.T("ingredientsMatchedLabel"): @finding.MatchedText</p>
+                        <p class="ingredients">@finding.Reason</p>
+                        <a href="@finding.SourceUrl" target="_blank" rel="noopener noreferrer">@finding.SourceTitle ↗</a>
                     </article>
                 }
             </div>
