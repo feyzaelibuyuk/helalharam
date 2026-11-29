@@ -26,7 +26,9 @@ Menü ve Deneyimler sekmelerinin açıklamaları, giriş alanları, düğmeleri,
 
 Ürün ve yemek detay ekranlarının başlıkları, sabit alan etiketleri, uyarıları, durum mesajları, butonları ve RTL yönü TR/EN/AR dil kataloğuna bağlandı. Ürün/yemek adları, içerik beyanları, kaynak notları ve sunucudan gelen değerlendirme/alternatif metinleri özgün haliyle bırakılır; otomatik çevrilmez. Düzeltme önerisi formunun alanları, durumları, doğrulama mesajları ve RTL yönü de TR/EN/AR oldu.
 
-Topluluk, Paylaşımlarım, yeni paylaşım ve bildirim sayfalarının sabit web metinleri TR/EN/AR oldu; mobil WebView seçili dili izin verilen üç dil ile sınırlı yerel endpoint üzerinden kalıcı dil çerezine aktarır ve yalnızca sabit topluluk rotalarına yönlenir. Paylaşımlardaki kullanıcı metinleri çevrilmez ve özgün dilinde kalır. Mobil bağlantı kontrolü ve topluluk WebView kabuğu da aynı arayüz dilini kullanır. Sertifika formu, diğer alt ekranlar ve dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açıktır.
+Topluluk, Paylaşımlarım, yeni paylaşım ve bildirim sayfalarının sabit web metinleri TR/EN/AR oldu; mobil WebView seçili dili izin verilen üç dil ile sınırlı yerel endpoint üzerinden kalıcı dil çerezine aktarır ve yalnızca sabit topluluk rotalarına yönlenir. Paylaşımlardaki kullanıcı metinleri çevrilmez ve özgün dilinde kalır. Mobil bağlantı kontrolü ve topluluk WebView kabuğu da aynı arayüz dilini kullanır.
+
+Sertifika kaynakları ve isteğe bağlı belge formu ekranındaki sabit açıklama, seçimler, alanlar, dosya/kamera durumları ve doğrulama mesajları TR/EN/AR oldu; Arapça yönü uygulanır. Kuruluş adları/kodları ve kullanıcı seçtiği dosya adı değiştirilmez. Sertifika incelemesi yöneticiye özeldir; kullanıcıya otomatik helal/sertifika onayı verilmez. Diğer alt ekranlar ve mobil dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açık işlerdir.
 
 29 Kasım 2026: Android C# derlemesi `helalharam.dll` üretti. Tam APK paketlemesi, kullanıcı profilindeki `textrecognitionkorean-16.0.1.aar` dosyasının ZIP olmamasıyla durdu. Ayrı geçici indirme önbelleğiyle tekrar denemede indirme tamamlanmadı; global bozuk dosyaya dokunulmadı. Bu değişiklik için APK veya Android ekran doğrulaması yapılmış sayılmaz.
 
@@ -35,3 +37,5 @@ Topluluk, Paylaşımlarım, yeni paylaşım ve bildirim sayfalarının sabit web
 29 Kasım 2026: Düzeltme formu eklemesinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK ve formun cihazdaki görünümü henüz kontrol edilmedi.
 
 29 Kasım 2026: Topluluk web sayfaları için `dotnet build BlazorApp1/BlazorApp1.csproj --no-restore` başarıyla tamamlandı (0 hata, 0 uyarı). Android `Compile` hedefi de başarıyla tamamlandı. Bu kontroller emülatörde RTL, cookie aktarımı veya gönderim akışını elle doğrulamaz.
+
+29 Kasım 2026: Sertifika formu yerelleştirme değişikliğinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK üretimi ve kamera/dosya seçme akışı cihazda doğrulanmadı.
