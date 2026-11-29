@@ -166,6 +166,11 @@ app.MapGet("/community/ui-language", (HttpContext context, string? language, boo
     context.Response.Cookies.Append(WebUi.CookieName, language!, new CookieOptions { HttpOnly = true, Secure = context.Request.IsHttps, SameSite = SameSiteMode.Lax, IsEssential = true, Path = "/", MaxAge = TimeSpan.FromDays(365) });
     return Results.Redirect(notifications ? "/community/notifications" : "/community");
 });
+app.MapGet("/travel/ui-language", (HttpContext context, string? language) => {
+    if (!UiCatalog.Languages.Contains(language)) return Results.BadRequest("Invalid interface language.");
+    context.Response.Cookies.Append(WebUi.CookieName, language!, new CookieOptions { HttpOnly = true, Secure = context.Request.IsHttps, SameSite = SameSiteMode.Lax, IsEssential = true, Path = "/", MaxAge = TimeSpan.FromDays(365) });
+    return Results.Redirect("/travel");
+});
 
 app.MapPost("/language", async (HttpContext context, IAntiforgery antiforgery) => {
     try { await antiforgery.ValidateRequestAsync(context); }
