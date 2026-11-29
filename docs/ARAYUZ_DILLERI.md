@@ -24,8 +24,10 @@ Profil ekranındaki beslenme tercihleri, keşif araçları, bildirim açıklamas
 
 Menü ve Deneyimler sekmelerinin açıklamaları, giriş alanları, düğmeleri, yerel taslak durumları ve soru kartı ekranının ses durumu mesajları da TR/EN/AR anahtarlarına taşındı. Menü soru önerileri için kaynak dil TR/EN/FR/DE veya Diğer olarak ayrıca seçilir; diğer seçiminde sınırlı temel öneriler sunulur. Soru önerileri Türkçedir; İngilizce/Arapça arayüzde bu sınırlama açıklanır ve çok dilli sabit soru kartına yönlendirme sunulur. Deneyim taslağı cihazda kalır ve sunucuya gönderilmez. Topluluk modal ekranları, diğer alt ekranlar ve dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açıktır.
 
-Ürün ve yemek detay ekranlarının başlıkları, sabit alan etiketleri, uyarıları, durum mesajları, butonları ve RTL yönü TR/EN/AR dil kataloğuna bağlandı. Ürün/yemek adları, içerik beyanları, kaynak notları ve sunucudan gelen değerlendirme/alternatif metinleri özgün haliyle bırakılır; otomatik çevrilmez. Düzeltme önerisi alt formu, topluluk modal ekranları, diğer alt ekranlar ve mobil dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açıktır.
+Ürün ve yemek detay ekranlarının başlıkları, sabit alan etiketleri, uyarıları, durum mesajları, butonları ve RTL yönü TR/EN/AR dil kataloğuna bağlandı. Ürün/yemek adları, içerik beyanları, kaynak notları ve sunucudan gelen değerlendirme/alternatif metinleri özgün haliyle bırakılır; otomatik çevrilmez. Düzeltme önerisi formunun alanları, durumları, doğrulama mesajları ve RTL yönü de TR/EN/AR oldu. Topluluk modal ekranları, diğer alt ekranlar ve mobil dil seçimi/yeniden açma/RTL dokunma kontrolleri hâlâ açıktır.
 
 29 Kasım 2026: Android C# derlemesi `helalharam.dll` üretti. Tam APK paketlemesi, kullanıcı profilindeki `textrecognitionkorean-16.0.1.aar` dosyasının ZIP olmamasıyla durdu. Ayrı geçici indirme önbelleğiyle tekrar denemede indirme tamamlanmadı; global bozuk dosyaya dokunulmadı. Bu değişiklik için APK veya Android ekran doğrulaması yapılmış sayılmaz.
 
 29 Kasım 2026: Ürün ve yemek detay ekranları için Android `Compile` hedefi başarıyla tamamlandı. Bu derleme tam APK üretimi veya emülatörde görsel/doğrultu kontrolü değildir.
+
+29 Kasım 2026: Düzeltme formu eklemesinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK ve formun cihazdaki görünümü henüz kontrol edilmedi.
