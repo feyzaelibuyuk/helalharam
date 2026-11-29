@@ -161,6 +161,12 @@ await using (var scope = app.Services.CreateAsyncScope())
     await CommunityService.InitializeAsync(db);
 }
 
+app.MapGet("/community/ui-language", (HttpContext context, string? language, bool notifications) => {
+    if (!UiCatalog.Languages.Contains(language)) return Results.BadRequest("Invalid interface language.");
+    context.Response.Cookies.Append(WebUi.CookieName, language!, new CookieOptions { HttpOnly = true, Secure = context.Request.IsHttps, SameSite = SameSiteMode.Lax, IsEssential = true, Path = "/", MaxAge = TimeSpan.FromDays(365) });
+    return Results.Redirect(notifications ? "/community/notifications" : "/community");
+});
+
 app.MapPost("/language", async (HttpContext context, IAntiforgery antiforgery) => {
     try { await antiforgery.ValidateRequestAsync(context); }
     catch (AntiforgeryValidationException) { return Results.BadRequest("Form süresi doldu. Sayfayı yenileyin."); }

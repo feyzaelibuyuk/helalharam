@@ -2,12 +2,12 @@
 @inject CommunityService Community
 @inject CommunityIdentity Identity
 @inject IHttpContextAccessor Context
-<PageTitle>Paylaşımlarım | Helal Rehber</PageTitle>
-<main class="app-shell" lang="tr" dir="ltr"><header class="topbar"><a class="brand" href="/community">← Topluluk</a><a href="/community/new" data-enhance-nav="false">Yeni paylaşım</a></header><h1>Paylaşımlarım</h1><a href="/community/notifications" data-enhance-nav="false">Bildirimler →</a><p>Yalnız bu tarayıcı kimliğine ait paylaşımlar. Bekleyen/gizlenen içerikler herkesin listesinde görünmez. Geri çekmek yayını kaldırır; kayıt ve yönetici geçmişi sunucuda korunur.</p>
-@if(Notice=="withdrawn"){<p role="status">Paylaşımınız geri çekildi.</p>}
+<PageTitle>@Ui.T("communityMyPosts") | Helal Rehber</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/community">← @Ui.T("communityTitle")</a><a href="/community/new" data-enhance-nav="false">@Ui.T("communityNewPost")</a></header><h1>@Ui.T("communityMyPosts")</h1><a href="/community/notifications" data-enhance-nav="false">@Ui.T("communityNotificationsTitle") →</a><p>@Ui.T("communityMineNotice")</p>
+@if(Notice=="withdrawn"){<p role="status">@Ui.T("communityWithdrawnNotice")</p>}
 @if(list is not null){<BlazorApp1.Components.Shared.CommunityCards Items="list.Items"/>
-@if(list.Page>1){<a href="@($"/community/mine?page={list.Page-1}")">← Önceki</a>}
-@if(list.Page*20<list.Total){<a href="@($"/community/mine?page={list.Page+1}")">Sonraki →</a>}}
+@if(list.Page>1){<a href="@($"/community/mine?page={list.Page-1}")">@Ui.T("communityPrevious")</a>}
+@if(list.Page*20<list.Total){<a href="@($"/community/mine?page={list.Page+1}")">@Ui.T("communityNext")</a>}}
 </main>
 @code {
 [SupplyParameterFromQuery(Name="page")] public int Page {get;set;}=1;
