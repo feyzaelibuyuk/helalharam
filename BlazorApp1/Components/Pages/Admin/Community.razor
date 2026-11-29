@@ -1,4 +1,4 @@
-﻿@page "/admin/community"
+@page "/admin/community"
 @using Microsoft.AspNetCore.Authorization
 @using System.Security.Claims
 @using System.Text.Json
@@ -6,8 +6,12 @@
 @attribute [Authorize(Policy="Admin")]
 @inject CommunityService Service
 @inject IHttpContextAccessor Context
-<PageTitle>Topluluk incelemesi</PageTitle>
-<main class="app-shell" lang="tr" dir="ltr"><header class="topbar"><a class="brand" href="/admin">← Yönetim</a></header><h1>Topluluk paylaşımları</h1><p>Yayınlama yalnız paylaşım kurallarına uygunluk incelemesidir; işletme beyanını, helal durumunu veya sertifikayı doğrulamaz. Kişisel bilgi, reklam, hakaret, tekrarlı/spam veya yanıltıcı içerikleri yayınlamayın.</p>
-@foreach(var row in rows){var input=JsonSerializer.Deserialize<CommunityInput>(row.Payload)!;<article class="info-card"><h2>@input.Place · @input.Food</h2><p>@CommunityService.StatusLabel(row.Status) · @row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><a href="@($"/admin/community/{row.Id}")" data-enhance-nav="false">İncele →</a></article>}
-@if(rows.Count==0){<p>Henüz paylaşım yok.</p>}</main>
-@code {private List<CommunityPost> rows=[];protected override async Task OnInitializedAsync(){rows=await Service.QueueAsync(Context.HttpContext?.User??new ClaimsPrincipal());}}
+<PageTitle>@Ui.T("communityPostsTitle")</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/admin">← @Ui.T("submissionManagement")</a></header><h1>@Ui.T("communityPostsTitle")</h1><p>@Ui.T("communityReviewDisclaimer") @Ui.T("communityModerationRules")</p>
+@foreach(var row in rows){var input=JsonSerializer.Deserialize<CommunityInput>(row.Payload)!;<article class="info-card"><h2>@input.Place · @input.Food</h2><p>@StatusLabel(row.Status) · @row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><a href="@($"/admin/community/{row.Id}")" data-enhance-nav="false">@Ui.T("review")</a></article>}
+@if(rows.Count==0){<p>@Ui.T("noCommunityPosts")</p>}</main>
+@code {
+    private List<CommunityPost> rows=[];
+    private string StatusLabel(string value)=>value switch {"pending"=>Ui.T("statusPending"),"published"=>Ui.T("communityPublished"),"hidden"=>Ui.T("communityHidden"),"withdrawn"=>Ui.T("communityWithdrawn"),_=>Ui.T("statusUnknown")};
+    protected override async Task OnInitializedAsync(){rows=await Service.QueueAsync(Context.HttpContext?.User??new ClaimsPrincipal());}
+}

@@ -5,19 +5,21 @@
 @attribute [Authorize(Policy = "Admin")]
 @inject FeedbackService Feedbacks
 @inject IHttpContextAccessor Context
-<PageTitle>Kullanıcı geri bildirimleri | Helal mi?</PageTitle>
-<main class="app-shell"><a href="/admin">← Gönderim yönetimi</a>
-<h1>Kullanıcı geri bildirimleri</h1><p>Özel yönetici listesi. Bu gönderiler ürün/sertifika onayı değildir. Sürüm ve platform gönderenin bildirdiği teknik bilgilerdir.</p>
+<PageTitle>@Ui.T("adminFeedbackTitle") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><a href="/admin">← @Ui.T("submissionManagement")</a>
+<h1>@Ui.T("adminFeedbackTitle")</h1><p>@Ui.T("adminFeedbackPrivacy") @Ui.T("feedbackNotApproval") @Ui.T("reportedTechData")</p>
 @if(queue is not null){
-<p>@queue.Total kayıt · Sayfa @queue.Page</p>
-@if(queue.Total == 0){<p>Henüz geri bildirim yok.</p>}
-@foreach(var row in queue.Items){<article class="info-card"><h2>@FeedbackRules.Label(row.Category)</h2><p style="white-space:pre-wrap">@row.Message</p><p>@row.Client · @row.Version · @row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><p>Gönderim: @row.Id</p></article>}
-@if(queue.Page > 1){<a href="@($"/admin/feedback?page={queue.Page-1}")">← Önceki</a>}
-@if(queue.Page * 25 < queue.Total){<a href="@($"/admin/feedback?page={queue.Page+1}")">Sonraki →</a>}
+<p>@Ui.F("recordsPage",queue.Total,queue.Page)</p>
+@if(queue.Total == 0){<p>@Ui.T("noFeedback")</p>}
+@foreach(var row in queue.Items){<article class="info-card"><h2>@CategoryLabel(row.Category)</h2><p style="white-space:pre-wrap">@row.Message</p><p>@ClientLabel(row.Client) · @row.Version · @row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><p>@Ui.T("submissionId"): @row.Id</p></article>}
+@if(queue.Page > 1){<a href="@($"/admin/feedback?page={queue.Page-1}")">@Ui.T("previous")</a>}
+@if(queue.Page * 25 < queue.Total){<a href="@($"/admin/feedback?page={queue.Page+1}")">@Ui.T("next")</a>}
 }
 </main>
 @code {
     [SupplyParameterFromQuery(Name="page")] public int Page { get; set; } = 1;
     private FeedbackQueue? queue;
+    private string CategoryLabel(string value)=>value switch {"bug"=>Ui.T("feedbackBug"),"usability"=>Ui.T("feedbackUsability"),"idea"=>Ui.T("feedbackIdea"),_=>value};
+    private string ClientLabel(string value)=>value switch {"web"=>Ui.T("clientWeb"),"android"=>Ui.T("clientAndroid"),"other"=>Ui.T("clientOther"),_=>value};
     protected override async Task OnInitializedAsync() => queue = await Feedbacks.QueueAsync(Context.HttpContext!.User, Page);
 }
