@@ -1,13 +1,15 @@
 @page "/Error"
 @using System.Diagnostics
-<PageTitle>İşlem tamamlanamadı | Helal mi?</PageTitle>
-<h1>İşlem tamamlanamadı</h1>
-<p>Beklenmeyen bir sorun oluştu. Bir süre sonra tekrar deneyin. Öneri gönderdiyseniz yeniden göndermeden önce sonucunu kontrol edin.</p>
-<p><a href="/">Kataloğa dön</a> · <a href="/privacy">Gizlilik ve kullanım sınırları</a></p>
+<PageTitle>@Ui.T("errorTitle") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+<h1>@Ui.T("errorTitle")</h1>
+<p>@Ui.T("errorDescription")</p>
+<p><a href="/">@Ui.T("backCatalog")</a> · <a href="/privacy">@Ui.T("privacy")</a></p>
 @if (!string.IsNullOrEmpty(RequestId))
 {
-    <p>Hata takip kodu: <code>@RequestId</code></p>
+    <p>@Ui.T("errorTraceId"): <code>@RequestId</code></p>
 }
+</main>
 @code {
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
     private string? RequestId;

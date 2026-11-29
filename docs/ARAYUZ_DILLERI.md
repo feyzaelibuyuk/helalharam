@@ -45,3 +45,5 @@ Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğru
 29 Kasım 2026: OCR/çeviri ekranı değişikliğinden sonra Android `Compile` hedefi başarıyla tamamlandı. APK üretimi ve ekrandaki dil/yön davranışı emülatörde doğrulanmadı.
 
 29 Kasım 2026: Seyahat/harita web sayfası ve yerel MAUI kabuğunun sabit arayüz yazıları TR/EN/AR dil kataloğuna bağlandı; Android WebView seçili dili sabit `/travel` rotasına yönlenen yerel dil endpoint'iyle aktarır. OSM/GeoNames adları, işletme ve adres bilgileri kaynak dilinde tutulur. Harita durumu/arıza mesajları çevrilir; OSM topluluk etiketi sertifika doğrulaması olarak sunulmaz. Web derlemesi 0 hata/0 uyarı; Android `Compile` hedefi başarılı. APK üretimi, emülatörde dil/RTL/konum akışının elle kontrolü bu değişiklikte yapılmadı.
+
+29 Kasım 2026: Hata ve sayfa bulunamadı ekranlarının başlık, açıklama, geri dönüş bağlantısı ve takip kodu etiketleri TR/EN/AR dil kataloğuna bağlandı; hata takip kimliği değiştirilmeden gösterilir. Gizlilik bildiriminin tüm bölümleri ve yönetim ekranları ayrı açık işlerdir.

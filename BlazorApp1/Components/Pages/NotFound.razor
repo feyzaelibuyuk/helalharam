@@ -1,6 +1,8 @@
 @page "/not-found"
 @layout MainLayout
-<PageTitle>Sayfa bulunamadı | Helal mi?</PageTitle>
-<h1>Sayfa bulunamadı</h1>
-<p>Adres değişmiş veya kayıt kaldırılmış olabilir. Bu durum ürünün uygunluğu hakkında bilgi vermez.</p>
-<a href="/">Kataloğa dön ve yeniden ara</a>
+<PageTitle>@Ui.T("notFoundTitle") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+<h1>@Ui.T("notFoundTitle")</h1>
+<p>@Ui.T("notFoundDescription")</p>
+<a href="/">@Ui.T("notFoundSearch")</a>
+</main>
