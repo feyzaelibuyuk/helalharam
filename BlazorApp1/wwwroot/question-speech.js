@@ -1,9 +1,9 @@
 // Minimal browser bridge: fixed C# question cards, local voices only, no remote API.
 const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 let current = null;
-function status(message) {
+function status(key) {
     const node = document.querySelector('[data-question-status]');
-    if (node) node.textContent = message;
+    if (node) node.textContent = node.dataset[key] || '';
 }
 function stop() {
     current = null;
@@ -17,24 +17,24 @@ document.addEventListener('click', event => {
     const button = event.target.closest?.('[data-question-speak], [data-question-stop]');
     if (!button) return;
     stop();
-    if (button.hasAttribute('data-question-stop')) { status('Ses durduruldu.'); return; }
-    if (!supported) { status('Bu tarayıcı seslendirmeyi desteklemiyor. Kartı metin olarak gösterebilirsiniz.'); return; }
+    if (button.hasAttribute('data-question-stop')) { status('stopped'); return; }
+    if (!supported) { status('unsupported'); return; }
     const card = button.closest('[data-question-card]');
     const voice = voiceFor(card.dataset.language);
-    if (!voice) { status('Bu dilde yerel ses bulunamadı veya sesler henüz yüklenmedi. Cihazın ses ayarlarını kontrol edip tekrar deneyin; kartı metin olarak gösterebilirsiniz.'); return; }
+    if (!voice) { status('voiceMissing'); return; }
     const utterance = new SpeechSynthesisUtterance(card.querySelector('.question-phrase').textContent);
     utterance.lang = voice.lang;
     utterance.voice = voice;
     current = utterance;
-    utterance.onend = () => { if (current === utterance) { current = null; status('Seslendirme tamamlandı.'); } };
-    utterance.onerror = () => { if (current === utterance) { current = null; status('Seslendirme tamamlanamadı. Kartı metin olarak gösterebilirsiniz.'); } };
-    status('Seslendiriliyor…');
+    utterance.onend = () => { if (current === utterance) { current = null; status('finished'); } };
+    utterance.onerror = () => { if (current === utterance) { current = null; status('failed'); } };
+    status('speaking');
     window.speechSynthesis.speak(utterance);
 });
 if (supported) {
     window.speechSynthesis.getVoices();
     window.speechSynthesis.addEventListener('voiceschanged', () => {
-        if (!current && document.querySelector('[data-question-cards]')) status('Ses listesi güncellendi. Seslendir düğmesini kullanabilirsiniz.');
+        if (!current && document.querySelector('[data-question-cards]')) status('voicesUpdated');
     });
 }
 window.addEventListener('pagehide', stop);

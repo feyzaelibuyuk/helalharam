@@ -57,3 +57,5 @@ Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğru
 29 Kasım 2026: Yönetici geri bildirim, sertifika kuyruğu ve topluluk listesi TR/EN/AR diline bağlandı; Arapça RTL uygulanır. Kullanıcı açıklamaları, adlar, kurum kodları ve kayıt içerikleri kaynak hâlinde kalır; kategori ve durum etiketleri çevrilir. Yönetim detay ekranları ayrı kapsamdır.
 
 29 Kasım 2026: Yönetici düzeltme, sertifika ve topluluk karar detayları TR/EN/AR oldu; form durumları ve karar doğrulama işleyişi değişmedi. Arapça RTL uygulanır. Gönderi/başvuru metinleri, isimler, kaynak adresleri ve yönetici notları kaynak dilinde gösterilir. Dil kataloğunda daha önce farklı ekranlarda farklı anlamla kullanılan birkaç anahtar ayrıştırıldı; aynı sözlük anahtarı yalnız bir kez tanımlanır.
+
+29 Kasım 2026: Web çok dilli soru kartları ekranındaki yönergeler, seçimler, kategori başlıkları ve tarayıcı seslendirme durumları TR/EN/AR oldu; RTL arayüz yönü uygulanır. İşletmeye gösterilen sabit soru cümlesi seçilen 10 dilden alınır, UI diliyle değiştirilmez. Ses yalnız cihazdaki yerel tarayıcı seslerini kullanır.
