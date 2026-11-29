@@ -4,7 +4,7 @@
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a></header><h1>@Ui.T("foodPreferencesTitle")</h1>
 <p>@Ui.T("foodPreferencesIntro")</p>
 <p>@Ui.T("foodPreferenceLimits")</p><p>@Ui.T("foodPreferenceHow")</p>
-@if(Saved=="1"){<p role="status">@Ui.T("preferencesSaved")</p>}
+@if(Saved=="1"){<p role="status">@Ui.T("foodPreferencesSaved")</p>}
 @{var current=Preferences.Read();}
 <form method="post" action="/food-preferences/save" data-enhance="false" class="food-preference-form"><AntiforgeryToken/>
 <fieldset><legend>@Ui.T("allergenGroups")</legend>@foreach(var a in HelalRehber.Shared.FoodPreferenceRules.All){<label><input type="checkbox" name="allergens" value="@a.Id" checked="@current.Allergens.Contains(a.Id)"/> @Ui.T("allergen_"+a.Id)</label>}</fieldset>

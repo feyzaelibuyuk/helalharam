@@ -60,7 +60,7 @@ public sealed class FeedbackPage : ContentPage
         }
         catch(Exception ex) when(ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         { status.Text = "Sonuç alınamadı. Metniniz korunuyor; bağlantıyı kontrol edip aynı gönderimi tekrar deneyin."; }
-        finally { busy = false; send.IsEnabled = !sent; if(!sent) send.Text = Ui.T("retry"); }
+        finally { busy = false; send.IsEnabled = !sent; if(!sent) send.Text = Ui.T("retrySend"); }
     }
     private sealed class Result { public string Message { get; set; } = ""; public Guid? Receipt { get; set; } }
 }
