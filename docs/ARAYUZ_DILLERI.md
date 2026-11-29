@@ -51,3 +51,5 @@ Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğru
 29 Kasım 2026: Web Favorilerim ve Alerjen/diyet tercihleri sayfalarının sabit metinleri TR/EN/AR oldu; Arapça RTL etkin. Alerjen adları seçili dilde gösterilirken formda kaydedilen kimlikler, kullanıcı yazdığı ek içerikler, ürün adları/markalar ve kaynak kayıtları değiştirilmez. Tarayıcı depolama ve sınırlı filtre kapsamı açıklamaları çevrilmiştir.
 
 29 Kasım 2026: Gizlilik bildirimindeki tüm bölümler İngilizce ve Arapça karşılıklarıyla gösterilir; Türkçe kaynak değişmeden korunur. Arayüz yönü seçili dile göre LTR/RTL olur. Çeviriler kaynak metindeki mevcut veri akışını ve saklama sürelerini aktarmak içindir; yayın öncesi uygulamanın gerçek davranışıyla karşılaştırılıp profesyonel dil/gizlilik incelemesinden geçirilmelidir.
+
+29 Kasım 2026: Yönetici giriş ve ana inceleme kuyruğu ekranlarının sabit metinleri TR/EN/AR oldu; Arapça RTL uygulanır. Durum, kayıt türü ve alan kodları seçili dilde etiketlenirken başvuru metinleri, hedef adları, bağlantılar ve karar notları özgün haliyle kalır. Diğer admin liste/detay sayfaları sonraki kapsamdadır.

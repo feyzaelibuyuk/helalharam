@@ -1,4 +1,4 @@
-﻿@page "/admin"
+@page "/admin"
 @using Microsoft.AspNetCore.Authorization
 @using System.Security.Claims
 @using BlazorApp1.Services
@@ -6,21 +6,21 @@
 @attribute [Authorize(Policy = "Admin")]
 @inject ReviewService Reviews
 @inject IHttpContextAccessor Context
-<PageTitle>Gönderim yönetimi | Helal mi?</PageTitle>
-<main class="app-shell"><header class="topbar"><a class="brand" href="/" data-enhance-nav="false">← Katalog</a><span class="beta-pill">GÖNDERİM YÖNETİMİ</span><form method="post" action="/admin/signout" data-enhance="false"><AntiforgeryToken /><button type="submit">Çıkış yap</button></form></header>
-<p><a href="/admin/feedback" data-enhance-nav="false">Kullanıcı geri bildirimleri →</a></p>
-<p><a href="/admin/certificates" data-enhance-nav="false">Sertifika belgelerini incele →</a></p>
-<p><a href="/admin/community" data-enhance-nav="false">Topluluk paylaşımlarını incele →</a></p>
-<section class="hero"><h1>İnceleme kuyruğu</h1><p>Kararlar öneri hakkındadır; helal onayı veya katalog değişikliği değildir.</p></section>
+<PageTitle>@Ui.T("submissionManagement") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/" data-enhance-nav="false">@Ui.T("backCatalog")</a><span class="beta-pill">@Ui.T("submissionManagement")</span><form method="post" action="/admin/signout" data-enhance="false"><AntiforgeryToken /><button type="submit">@Ui.T("signOut")</button></form></header>
+<p><a href="/admin/feedback" data-enhance-nav="false">@Ui.T("userFeedback")</a></p>
+<p><a href="/admin/certificates" data-enhance-nav="false">@Ui.T("reviewCertificates")</a></p>
+<p><a href="/admin/community" data-enhance-nav="false">@Ui.T("reviewCommunity")</a></p>
+<section class="hero"><h1>@Ui.T("dashboardTitle")</h1><p>@Ui.T("adminDecisionNote")</p></section>
 @if (queue is not null) {
-<section class="catalog-section"><p>Bekleyen: @queue.Pending · Ek bilgi: @queue.NeedsInfo · Uygun bulunan: @queue.Accepted · Reddedilen: @queue.Rejected</p>
-<form method="get" action="/admin"><label for="review-status">Durum</label><select id="review-status" name="status">@foreach(var value in new[]{"all","pending","needs_info","accepted","rejected"}){<option value="@value" selected="@(Status == value)">@(value == "all" ? "Tümü" : CorrectionRules.StatusLabel(value))</option>}</select>
-<label for="review-kind">Kayıt türü</label><select id="review-kind" name="kind">@foreach(var value in new[]{"all","catalog","off","restaurant"}){<option value="@value" selected="@(Kind == value)">@(value == "all" ? "Tümü" : value == "catalog" ? "Yerel ürün" : value == "off" ? "OFF ürünü" : "Yemek")</option>}</select><button type="submit">Filtrele</button></form>
-<p>@queue.Total eşleşme · Sayfa @queue.Page</p>
-@if(queue.Items.Count == 0) {<div class="empty-state">Bu filtrede gönderim yok.</div>}
-<div class="card-grid">@foreach(var row in queue.Items){<article class="info-card"><h2>@row.TargetName</h2><p class="ingredients">@CorrectionRules.StatusLabel(row.Status) · @row.Kind · @row.Field</p><p class="ingredients">@(row.Suggestion.Length > 160 ? row.Suggestion[..160] + "…" : row.Suggestion)</p><p class="ingredients">@row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><a href="@($"/admin/corrections/{row.Id}")" data-enhance-nav="false">Gönderimi incele →</a></article>}</div>
-@if(queue.Page > 1){<a href="@PageUrl(queue.Page - 1)">← Önceki</a>}
-@if(queue.Page * 25 < queue.Total){<a href="@PageUrl(queue.Page + 1)">Sonraki →</a>}
+<section class="catalog-section"><p>@Ui.F("queueCounts",queue.Pending,queue.NeedsInfo,queue.Accepted,queue.Rejected)</p>
+<form method="get" action="/admin"><label for="review-status">@Ui.T("status")</label><select id="review-status" name="status">@foreach(var value in new[]{"all","pending","needs_info","accepted","rejected"}){<option value="@value" selected="@(Status == value)">@StatusLabel(value)</option>}</select>
+<label for="review-kind">@Ui.T("recordType")</label><select id="review-kind" name="kind">@foreach(var value in new[]{"all","catalog","off","restaurant"}){<option value="@value" selected="@(Kind == value)">@KindLabel(value)</option>}</select><button type="submit">@Ui.T("filter")</button></form>
+<p>@Ui.F("matchesPage",queue.Total,queue.Page)</p>
+@if(queue.Items.Count == 0) {<div class="empty-state">@Ui.T("noSubmissions")</div>}
+<div class="card-grid">@foreach(var row in queue.Items){<article class="info-card"><h2>@row.TargetName</h2><p class="ingredients">@StatusLabel(row.Status) · @KindLabel(row.Kind) · @FieldLabel(row.Kind,row.Field)</p><p class="ingredients">@(row.Suggestion.Length > 160 ? row.Suggestion[..160] + "…" : row.Suggestion)</p><p class="ingredients">@row.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</p><a href="@($"/admin/corrections/{row.Id}")" data-enhance-nav="false">@Ui.T("reviewSubmission")</a></article>}</div>
+@if(queue.Page > 1){<a href="@PageUrl(queue.Page - 1)">@Ui.T("previous")</a>}
+@if(queue.Page * 25 < queue.Total){<a href="@PageUrl(queue.Page + 1)">@Ui.T("next")</a>}
 </section>}
 </main>
 @code {
@@ -28,6 +28,9 @@
     [SupplyParameterFromQuery(Name="kind")] public string Kind { get; set; } = "all";
     [SupplyParameterFromQuery(Name="page")] public int Page { get; set; } = 1;
     private ReviewQueue? queue;
+    private string StatusLabel(string value)=>value switch {"all"=>Ui.T("all"),"pending"=>Ui.T("statusPending"),"needs_info"=>Ui.T("statusNeedsInfo"),"accepted"=>Ui.T("statusAccepted"),"rejected"=>Ui.T("statusRejected"),_=>Ui.T("statusUnknown")};
+    private string KindLabel(string value)=>value switch {"all"=>Ui.T("all"),"catalog"=>Ui.T("localProduct"),"off"=>Ui.T("offProduct"),"restaurant"=>Ui.T("restaurant"),_=>value};
+    private string FieldLabel(string kind,string value)=>value switch {"name"=>Ui.T(kind=="restaurant"?"fieldRestaurantName":"fieldName"),"ingredients"=>Ui.T("fieldIngredients"),"assessment"=>Ui.T("fieldAssessment"),"location"=>Ui.T("fieldLocation"),"source"=>Ui.T("fieldSource"),"other"=>Ui.T("fieldOther"),_=>value};
     protected override async Task OnParametersSetAsync()
     {
         Status = Status == "all" || ReviewService.Statuses.Contains(Status) ? Status : "pending";
