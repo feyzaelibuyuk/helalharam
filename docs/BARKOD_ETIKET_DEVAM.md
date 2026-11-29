@@ -16,4 +16,8 @@ Tam Android TestBuild paketlemesi 0 hata ve bilinen 4 XA4301 uyarısıyla tamaml
 
 Pixel_7 API35 emülatöründe adb install -r başarılı oldu, veri silinmedi. Uygulama işlemi başlatıldı; son AndroidRuntime hata kayıtlarında çıktı yoktu. Ancak ekran denemesi tamamlanmadı: görüntü yakalama ilk hatadan sonra pencere bağlantısı yenilendiğinde de “window crop is outside captured monitor” hatası verdi. Etiket düğmesi ve geri dönüş testi geçti sayılmaz. Önceki Compile/servis testleri yalnız kendi kapsamlarında geçerlidir.
 
-Kalan elle kontrol: emülatör bildirim perdesini kapatın, Katalog'da örnek barkod sorgulayın. API kapalıyken hata ekranındaki etiket/elle giriş düğmesi paket modunu açmalı. Fotoğraf çekmeden Kapat'a basınca ürün ekranına dönülmeli. Ardından içeriksiz ve içerikli ürün durumları ayrı denenmeli. Kamera/galeri/izin testi bu denemenin kapsamı değildir.
+API kapalı ve ürün bulunamadı durumlarından etiket girişine geçiş 29 Kasım güncellemesinde doğrulandı. Kalan elle kontrol: Kapat ile ürün ekranına dönüş, içeriksiz ve içerikli ürün durumları; kamera/galeri izinleri bu kontrolün kapsamı değildir.
+
+## 29 Kasım 2026 — emülatör UI doğrulaması
+
+Pixel_7 API 35 (kurulu `google_apis` imajı) üzerinde uygulama açıldı. `0000000000000` barkoduyla önce API kapalıyken “Sunucuya ulaşılamadı”, yerel API `localhost:5088` ile açıldıktan sonra “Bu barkod Open Food Facts'te bulunamadı” mesajı görüldü. 404 durumundaki “Etiket fotoğrafını oku veya içindekileri elle gir” düğmesi “Fotoğraftan metin oku” ekranını açtı; paket/menü modu, içerik metin alanı, kamera ve galeriden fotoğraf seçme seçenekleri görüntülendi. API bağlantı hatası ve 404 için etiket girişine geçiş doğrulandı. Geri oku OCR ekranından barkod hata ekranına döndürdü. Fotoğraf çekilmedi; üstteki Kapat düğmesi, boş içerikli ürün ve içerikli ürün akışları bu kontrolde denenmedi.
