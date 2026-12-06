@@ -67,3 +67,5 @@ Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğru
 29 Kasım 2026: Etiket/menü çeviri formu, durum ve hata metinleri, sonuç başlıkları ve bilinen uyarılar TR/EN/AR dil kataloğuna bağlandı; Arapça RTL uygulanır. Özgün/çevrilmiş etiket metni, kaynak bulguları ve değerlendirme ayrıntıları kaynak halinde tutulur; dil sınırı kullanıcıya açıklanır.
 
 6 Aralık 2026: Restoran/yemek detay ekranının sabit başlıkları, alan etiketleri, durum ve bağlantıları TR/EN/AR oldu; Arapça RTL uygulanır. Kayıt adı, işletme, içerik ve kaynak gibi özgün veriler otomatik çevrilmez; soru önerilerinin Türkçe olduğu açıklanır.
+
+6 Aralık 2026: Bilgi düzeltme formunun etiketleri, durum ve doğrulama mesajları TR/EN/AR dil kataloğuna bağlandı; Arapça RTL uygulanır. Kayıt adı ve kullanıcı önerisi özgün metin olarak kalır.
