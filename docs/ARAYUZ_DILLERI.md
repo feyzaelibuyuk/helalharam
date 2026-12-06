@@ -69,3 +69,5 @@ Tam metin çeviri ekranının alanları, dil yükleme/çeviri durumları, doğru
 6 Aralık 2026: Restoran/yemek detay ekranının sabit başlıkları, alan etiketleri, durum ve bağlantıları TR/EN/AR oldu; Arapça RTL uygulanır. Kayıt adı, işletme, içerik ve kaynak gibi özgün veriler otomatik çevrilmez; soru önerilerinin Türkçe olduğu açıklanır.
 
 6 Aralık 2026: Bilgi düzeltme formunun etiketleri, durum ve doğrulama mesajları TR/EN/AR dil kataloğuna bağlandı; Arapça RTL uygulanır. Kayıt adı ve kullanıcı önerisi özgün metin olarak kalır.
+
+6 Aralık 2026: Geri bildirim formundaki TR/EN/AR metinleri tamamlandı; Arapça RTL, alan doğrulamaları ve gönderim sonucu yerelleştirildi. Kullanıcının yazdığı açıklama çevrilmez.
