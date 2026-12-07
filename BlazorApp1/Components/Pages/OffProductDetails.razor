@@ -21,22 +21,22 @@
             <section class="catalog-section"><a href="@($"/corrections/off/{p.Barcode}")" data-enhance-nav="false">@Ui.T("correctionSuggest")</a>
 @if (string.IsNullOrWhiteSpace(p.Ingredients))
 {
-    <p>Ürün bulundu; kaynakta içindekiler metni yok. Ambalajdaki içeriği elle girerek devam edebilirsin.</p>
+    <p>@Ui.T("offIngredientsMissing")</p>
     <p><a href="/ingredients" data-enhance-nav="false">@Ui.T("manualIngredients")</a></p>
 }
 else
 {
-    <p><a href="@($"/translate/off/{p.Barcode}")" data-enhance-nav="false">Özgün içindekilerin tamamını çevir →</a></p>
+    <p><a href="@($"/translate/off/{p.Barcode}")" data-enhance-nav="false">@Ui.T("translateIngredients")</a></p>
 }
 <BlazorApp1.Components.Shared.FavoriteButton Kind="off" Id="@(p.Barcode)" /><h2>@Ui.T("ingredients")</h2>
-                <p class="ingredients">@p.IngredientAssessment.Profile · Kural sürümü: @p.IngredientAssessment.RuleVersion</p>
+                <p class="ingredients">@p.IngredientAssessment.Profile · @Ui.T("offRuleVersion"): @p.IngredientAssessment.RuleVersion</p>
                 <p class="ingredients">@p.IngredientAssessment.Coverage</p>
                 <div class="card-grid">
                     @foreach (var finding in p.IngredientAssessment.Findings)
                     {
                         <article class="info-card"><h3>@finding.Ingredient</h3>
-                            <span class="status status-review">@(finding.Severity == "restricted" ? "Kısıtlı içerik" : finding.Severity == "uncertain" ? "Kaynak belirsiz" : "Etiket beyanı")</span>
-                            <p class="ingredients">Etikette eşleşen: @finding.MatchedText</p><p class="ingredients">@finding.Reason</p>
+                            <span class="status status-review">@(finding.Severity == "restricted" ? Ui.T("offRestricted") : finding.Severity == "uncertain" ? Ui.T("offUncertain") : Ui.T("offLabelClaim"))</span>
+                            <p class="ingredients">@Ui.T("offMatchedLabel"): @finding.MatchedText</p><p class="ingredients">@finding.Reason</p>
                             <a href="@finding.SourceUrl" target="_blank" rel="noopener noreferrer">@finding.SourceTitle ↗</a>
                         </article>
                     }
@@ -44,41 +44,41 @@ else
             </section>
             <section class="catalog-section"><div class="card-grid">
                 <article class="info-card">
-                    @if (p.ImageUrl.Length > 0) { <img src="@p.ImageUrl" alt="@($"{p.Name} ambalaj fotoğrafı — Open Food Facts")" style="width:100%;height:220px;object-fit:contain" loading="lazy" referrerpolicy="no-referrer" /> }
-                    <div class="product-brand">@p.Brand</div><h2>@p.Name</h2><p class="ingredients">Barkod: @p.Barcode</p>
-                    <span class="status status-review">Helal kaynak kuralları: @p.Assessment</span><p class="ingredients">@p.AssessmentNote</p>
+                    @if (p.ImageUrl.Length > 0) { <img src="@p.ImageUrl" alt="@($"{p.Name} — Open Food Facts")" style="width:100%;height:220px;object-fit:contain" loading="lazy" referrerpolicy="no-referrer" /> }
+                    <div class="product-brand">@p.Brand</div><h2>@p.Name</h2><p class="ingredients">@Ui.T("barcode"): @p.Barcode</p>
+                    <span class="status status-review">@Ui.T("offHalalRules"): @p.Assessment</span><p class="ingredients">@p.AssessmentNote</p>
                 </article>
-                <article class="info-card"><h2>Özgün içindekiler</h2><p class="ingredients">@(p.Ingredients.Length == 0 ? "Kaynakta içerik bulunmuyor." : p.Ingredients)</p>
-                    <p class="ingredients">Kaynak alerjen etiketleri: @Join(p.Allergens)<br/>Kaynak eser miktar etiketleri: @Join(p.Traces)</p><p class="ingredients">Boş etiket listesi alerjen veya çapraz temas yokluğu anlamına gelmez.</p>
-                    <div class="card-source">İçerik dili: @(p.IngredientsLanguage.Length == 0 ? "Belirtilmedi" : p.IngredientsLanguage)</div>
-                    @if (!string.IsNullOrWhiteSpace(p.Ingredients)) { <p class="ingredients">Özgün etiket metni korunur; tam çeviri için yukarıdaki bağlantıyı kullanın.</p> }
-                    <p class="ingredients">Satış ülke etiketleri: @Join(p.Countries)</p>
-                    <p class="ingredients">Kategori etiketleri: @Join(p.Categories)</p>
-                    <p class="ingredients">Bir ürünün birden çok satış ülkesi olabilir. Bu kayıt her ülkenin formülünü ayrı doğrulamaz.</p>
+                <article class="info-card"><h2>@Ui.T("offOriginalIngredients")</h2><p class="ingredients">@(p.Ingredients.Length == 0 ? Ui.T("offSourceIngredientsMissing") : p.Ingredients)</p>
+                    <p class="ingredients">@Ui.T("offAllergenTags"): @Join(p.Allergens)<br/>@Ui.T("offTraceTags"): @Join(p.Traces)</p><p class="ingredients">@Ui.T("offEmptyTagsWarning")</p>
+                    <div class="card-source">@Ui.T("offIngredientLanguage"): @(p.IngredientsLanguage.Length == 0 ? Ui.T("countryUnspecified") : p.IngredientsLanguage)</div>
+                    @if (!string.IsNullOrWhiteSpace(p.Ingredients)) { <p class="ingredients">@Ui.T("offOriginalPreserved")</p> }
+                    <p class="ingredients">@Ui.T("offCountries"): @Join(p.Countries)</p>
+                    <p class="ingredients">@Ui.T("offCategories"): @Join(p.Categories)</p>
+                    <p class="ingredients">@Ui.T("offCountriesDisclaimer")</p>
                 </article>
                 <article class="info-card"><h2>@Ui.T("certificateSourcesTitle")</h2><p><a href="/certificates">@Ui.T("certificateQuickHeading")</a></p>
                     <p class="ingredients">@p.Certificate.Message</p>
                     @if (p.Certificate.Number.Length > 0)
                     {
-                        <p class="ingredients">Kurum: @p.Certificate.Issuer · Belge: @p.Certificate.Number</p>
-                        <p class="ingredients">Üretim yeri/kapsam: @p.Certificate.Factory</p>
-                        <p class="ingredients">Geçerlilik: @p.Certificate.ValidFrom?.ToString("dd.MM.yyyy") — @p.Certificate.ValidUntil?.ToString("dd.MM.yyyy")</p>
-                        <p class="ingredients">Resmî kayıt kontrol tarihi: @p.Certificate.CheckedOn?.ToString("dd.MM.yyyy")</p>
-                        <a href="@p.Certificate.VerificationUrl" target="_blank" rel="noopener noreferrer">Resmî belge kaydını aç ↗</a>
+                        <p class="ingredients">@Ui.T("certificateIssuer"): @p.Certificate.Issuer · @Ui.T("offCertificateNumber"): @p.Certificate.Number</p>
+                        <p class="ingredients">@Ui.T("offCertificateScope"): @p.Certificate.Factory</p>
+                        <p class="ingredients">@Ui.T("offValidity"): @p.Certificate.ValidFrom?.ToString("dd.MM.yyyy") — @p.Certificate.ValidUntil?.ToString("dd.MM.yyyy")</p>
+                        <p class="ingredients">@Ui.T("offOfficialCheckDate"): @p.Certificate.CheckedOn?.ToString("dd.MM.yyyy")</p>
+                        <a href="@p.Certificate.VerificationUrl" target="_blank" rel="noopener noreferrer">@Ui.T("offOpenOfficialRecord")</a>
                     }
-                    <h3>Kaynak ve etiket beyanı</h3>
-                    <p class="ingredients">@result.Message</p><p class="ingredients">Kaynak etiketleri: @Join(p.Labels)</p>
-                    <p class="ingredients">Etikette “helal” yazması kontrol edilmiş sertifika anlamına gelmez.</p>
-                    <p class="ingredients">Kaynak güncellemesi: @(p.SourceUpdatedUtc?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</p>
-                    <p class="ingredients">Veri alınma tarihi: @p.FetchedAtUtc.ToString("dd.MM.yyyy") @(result.FromCache ? "(önbellekten)" : "")</p>
-                    <p class="ingredients">@Ui.T("ingredients") ve sertifika durumu ayrı gösterilir; sertifika etiketi içerik bulgularını otomatik silmez.</p>
-                    <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">Open Food Facts ürün kaydını aç ↗</a>
+                    <h3>@Ui.T("offSourceAndLabel")</h3>
+                    <p class="ingredients">@result.Message</p><p class="ingredients">@Ui.T("offSourceTags"): @Join(p.Labels)</p>
+                    <p class="ingredients">@Ui.T("offLabelNotCertificate")</p>
+                    <p class="ingredients">@Ui.T("offSourceUpdated"): @(p.SourceUpdatedUtc?.ToString("dd.MM.yyyy") ?? Ui.T("countryUnspecified"))</p>
+                    <p class="ingredients">@Ui.T("offFetchedDate"): @p.FetchedAtUtc.ToString("dd.MM.yyyy") @(result.FromCache ? "(" + Ui.T("offCached") + ")" : "")</p>
+                    <p class="ingredients">@Ui.T("offAssessmentCertificateSeparate")</p>
+                    <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">@Ui.T("offOpenSourceRecord")</a>
                 </article>
             </div></section>
         }
         else { <div class="empty-state" role="alert">@result.Message</div><p><a href="/ingredients" data-enhance-nav="false">@Ui.T("manualIngredients")</a></p><p><a href="/translate" data-enhance-nav="false">@Ui.T("translationHeading")</a></p> }
     }
-    <footer class="disclaimer"><p>Ürün verileri: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Fotoğraflar: CC BY-SA. Bu akış yalnızca veriyi okur; dış servise ürün/fotoğraf yüklemez.</p></footer>
+    <footer class="disclaimer"><p>@Ui.T("offProductData"): <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. @Ui.T("offPhotos"): CC BY-SA. @Ui.T("offReadOnlyNote")</p></footer>
 </main>
 
 @code {
@@ -96,5 +96,5 @@ else
         try { result = await Catalog.FindAsync(enteredBarcode); }
         finally { loading = false; }
     }
-    private static string Join(string[] tags) => tags.Length == 0 ? "Belirtilmedi" : string.Join(", ", tags.Select(t => t.Contains(':') ? t[(t.IndexOf(':') + 1)..] : t));
+private string Join(string[] tags) => tags.Length == 0 ? Ui.T("countryUnspecified") : string.Join(", ", tags.Select(t => t.Contains(':') ? t[(t.IndexOf(':') + 1)..] : t));
 }
