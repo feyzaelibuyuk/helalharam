@@ -50,7 +50,7 @@ try
     using(var response=await client.PostAsync("/feedback",new FormUrlEncodedContent(feedbackBody)))Check(WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync()).Contains("Geri bildiriminiz kaydedildi"),"Geri bildirim web formu");
     var feedbackList=await client.GetStringAsync("/admin/feedback");Check(feedbackList.Contains("arama sorunu")&&!feedbackList.Contains("<script>alert(1)</script>"),"Geri bildirim listesi/XSS");
     var feedbackQueue=await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/admin/feedback");Check(feedbackQueue.GetProperty("total").GetInt32()==2,"Geri bildirim kayıt sayısı");
-    var dashboard=await client.GetStringAsync("/admin");Check(dashboard.Contains("İnceleme kuyruğu"),"Panel açılmadı");
+    var dashboard=await client.GetStringAsync("/admin");Check(WebUtility.HtmlDecode(dashboard).Contains("İnceleme kuyruğu"),"Panel açılmadı");
     var detail=await client.GetStringAsync("/admin/corrections/"+id);Check(!detail.Contains("<script>alert(1)</script>"),"Öneri HTML olarak çalıştırılabilir");
     var body=new Dictionary<string,string>{{"_handler","review"},{"Input.ActionId",Value(detail,"Input.ActionId")},{"Input.ExpectedRevision",Value(detail,"Input.ExpectedRevision")},{"Input.Status","needs_info"},{"Input.Note","TEST kaynak açıklaması tamamlanmalı."},{"__RequestVerificationToken",Value(detail,"__RequestVerificationToken")}};
     var missing=new Dictionary<string,string>(body);missing.Remove("__RequestVerificationToken");

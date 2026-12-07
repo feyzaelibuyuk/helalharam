@@ -81,7 +81,7 @@ using(var r=await client.PostAsync($"/admin/certificates/{httpId}",new FormUrlEn
 body["__RequestVerificationToken"]=Value(review,"__RequestVerificationToken");
 using(var r=await client.PostAsync($"/admin/certificates/{httpId}",new FormUrlEncodedContent(body)))Check(WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync()).Contains("İnceleme kaydedildi"),"SSR review save");
 using(var r=await client.PostAsync($"/admin/certificates/{httpId}",new FormUrlEncodedContent(body)))Check(WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync()).Contains("daha önce kaydedildi"),"SSR duplicate review");
-body["Input.ActionId"]=Guid.NewGuid().ToString();using(var r=await client.PostAsync($"/admin/certificates/{httpId}",new FormUrlEncodedContent(body)))Check(WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync()).Contains("Başka sekmede"),"SSR stale revision");
+body["Input.ActionId"]=Guid.NewGuid().ToString();using(var r=await client.PostAsync($"/admin/certificates/{httpId}",new FormUrlEncodedContent(body)))Check(WebUtility.HtmlDecode(await r.Content.ReadAsStringAsync()).Contains("başka bir sekmede"),"SSR stale revision");
 Console.WriteLine("PASS HTTP: directory, antiforgery cookie/header, upload/retry, private metadata/file access, attachment/nosniff/no-store, XSS encoding, SSR review/CSRF/retry/stale revision.");
 }finally{if(!process.HasExited){process.Kill(entireProcessTree:true);await process.WaitForExitAsync();}await logs;await errors;}
 sealed class Factory(DbContextOptions<AppDbContext> options):IDbContextFactory<AppDbContext>{public AppDbContext CreateDbContext()=>new(options);public Task<AppDbContext> CreateDbContextAsync(CancellationToken token=default)=>Task.FromResult(new AppDbContext(options));}
