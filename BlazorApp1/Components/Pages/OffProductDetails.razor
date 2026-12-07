@@ -1,34 +1,34 @@
-﻿@page "/off"
+@page "/off"
 @page "/off/{Barcode}"
 @using BlazorApp1.Services
 @inject OpenFoodFactsCatalog Catalog
 
-<PageTitle>Gerçek ürün sorgula | Helal mi?</PageTitle>
-<main class="app-shell">
-    <header class="topbar"><a class="brand" href="/">← Kataloğa dön</a><span class="beta-pill">OPEN FOOD FACTS</span></header>
-    <section class="hero"><h1>Gerçek ürünü bul.</h1><p>Ambalajdaki barkod numarasını gir. Marka ve içerik bilgisi doğrudan Open Food Facts'ten gelir.</p>
+<PageTitle>@Ui.T("realBarcode") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a><span class="beta-pill">OPEN FOOD FACTS</span></header>
+    <section class="hero"><h1>@Ui.T("offFindHeading")</h1><p>@Ui.T("offFindIntro")</p>
         <form method="get" action="/off" class="search-box">
-            <input name="barcode" aria-label="Gerçek ürün barkodu" value="@enteredBarcode" inputmode="numeric" maxlength="14" placeholder="Örnek: 3017620422003" />
-            <button type="submit" class="search-button">Barkodu sorgula →</button>
+            <input name="barcode" aria-label="@Ui.T("sourceBarcodeAria")" value="@enteredBarcode" inputmode="numeric" maxlength="14" placeholder="@Ui.T("barcodeHint")" />
+            <button type="submit" class="search-button">@Ui.T("lookupBarcode")</button>
         </form>
     </section>
-    @if (loading) { <div class="empty-state">Ürün sorgulanıyor…</div> }
+    @if (loading) { <div class="empty-state">@Ui.T("offLoading")</div> }
     else if (result is not null)
     {
         @if (result.Product is { } p)
         {
             <BlazorApp1.Components.Shared.FoodPreferencePanel Text="@p.Ingredients" Language="@p.IngredientsLanguage" Allergens="@p.Allergens" Traces="@p.Traces"/>
-            <section class="catalog-section"><a href="@($"/corrections/off/{p.Barcode}")" data-enhance-nav="false">Bilgi düzeltme öner →</a>
+            <section class="catalog-section"><a href="@($"/corrections/off/{p.Barcode}")" data-enhance-nav="false">@Ui.T("correctionSuggest")</a>
 @if (string.IsNullOrWhiteSpace(p.Ingredients))
 {
     <p>Ürün bulundu; kaynakta içindekiler metni yok. Ambalajdaki içeriği elle girerek devam edebilirsin.</p>
-    <p><a href="/ingredients" data-enhance-nav="false">Etiketteki içindekileri elle gir →</a></p>
+    <p><a href="/ingredients" data-enhance-nav="false">@Ui.T("manualIngredients")</a></p>
 }
 else
 {
     <p><a href="@($"/translate/off/{p.Barcode}")" data-enhance-nav="false">Özgün içindekilerin tamamını çevir →</a></p>
 }
-<BlazorApp1.Components.Shared.FavoriteButton Kind="off" Id="@(p.Barcode)" /><h2>İçerik değerlendirmesi</h2>
+<BlazorApp1.Components.Shared.FavoriteButton Kind="off" Id="@(p.Barcode)" /><h2>@Ui.T("ingredients")</h2>
                 <p class="ingredients">@p.IngredientAssessment.Profile · Kural sürümü: @p.IngredientAssessment.RuleVersion</p>
                 <p class="ingredients">@p.IngredientAssessment.Coverage</p>
                 <div class="card-grid">
@@ -56,7 +56,7 @@ else
                     <p class="ingredients">Kategori etiketleri: @Join(p.Categories)</p>
                     <p class="ingredients">Bir ürünün birden çok satış ülkesi olabilir. Bu kayıt her ülkenin formülünü ayrı doğrulamaz.</p>
                 </article>
-                <article class="info-card"><h2>Helal sertifikası</h2><p><a href="/certificates">Resmî kaynaklar ve belge inceleme talebi →</a></p>
+                <article class="info-card"><h2>@Ui.T("certificateSourcesTitle")</h2><p><a href="/certificates">@Ui.T("certificateQuickHeading")</a></p>
                     <p class="ingredients">@p.Certificate.Message</p>
                     @if (p.Certificate.Number.Length > 0)
                     {
@@ -71,12 +71,12 @@ else
                     <p class="ingredients">Etikette “helal” yazması kontrol edilmiş sertifika anlamına gelmez.</p>
                     <p class="ingredients">Kaynak güncellemesi: @(p.SourceUpdatedUtc?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</p>
                     <p class="ingredients">Veri alınma tarihi: @p.FetchedAtUtc.ToString("dd.MM.yyyy") @(result.FromCache ? "(önbellekten)" : "")</p>
-                    <p class="ingredients">İçerik değerlendirmesi ve sertifika durumu ayrı gösterilir; sertifika etiketi içerik bulgularını otomatik silmez.</p>
+                    <p class="ingredients">@Ui.T("ingredients") ve sertifika durumu ayrı gösterilir; sertifika etiketi içerik bulgularını otomatik silmez.</p>
                     <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">Open Food Facts ürün kaydını aç ↗</a>
                 </article>
             </div></section>
         }
-        else { <div class="empty-state" role="alert">@result.Message</div><p><a href="/ingredients" data-enhance-nav="false">Etiketteki içindekileri elle gir →</a></p><p><a href="/translate" data-enhance-nav="false">Etiket metninin tamamını çevir →</a></p> }
+        else { <div class="empty-state" role="alert">@result.Message</div><p><a href="/ingredients" data-enhance-nav="false">@Ui.T("manualIngredients")</a></p><p><a href="/translate" data-enhance-nav="false">@Ui.T("translationHeading")</a></p> }
     }
     <footer class="disclaimer"><p>Ürün verileri: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. Fotoğraflar: CC BY-SA. Bu akış yalnızca veriyi okur; dış servise ürün/fotoğraf yüklemez.</p></footer>
 </main>
