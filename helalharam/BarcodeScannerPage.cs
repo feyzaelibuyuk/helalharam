@@ -62,11 +62,17 @@ public sealed class BarcodeScannerPage : ContentPage
             Content = new Label { Text = Ui.T("barcodeFramePrompt"), TextColor = Colors.White, FontSize = 12, FontAttributes = FontAttributes.Bold }
         });
 
+        var hasFlash = DeviceHasCameraFlash();
+        torchBtn.IsVisible = hasFlash;
         torchBtn.Clicked += (_, _) =>
         {
-            if (reader is null) return;
-            reader.IsTorchOn = !reader.IsTorchOn;
-            torchBtn.BackgroundColor = Color.FromArgb(reader.IsTorchOn ? "#EE0EA84B" : "#AA334155");
+            if (reader is null || !hasFlash) return;
+            try
+            {
+                reader.IsTorchOn = !reader.IsTorchOn;
+                torchBtn.BackgroundColor = Color.FromArgb(reader.IsTorchOn ? "#EE0EA84B" : "#AA334155");
+            }
+            catch (Exception) { }
         };
 
         var cameraWrapper = new Border
@@ -191,7 +197,7 @@ public sealed class BarcodeScannerPage : ContentPage
         base.OnAppearing();
         active = true;
         opening = false;
-        await StartCameraAsync();
+        if (!photoBusy) await StartCameraAsync();
     }
 
     protected override void OnDisappearing()
@@ -411,11 +417,30 @@ public sealed class BarcodeScannerPage : ContentPage
     private void StopCamera()
     {
         if (reader is null) return;
-        reader.IsTorchOn = false;
-        reader.IsDetecting = false;
-        reader.BarcodesDetected -= OnDetected;
-        reader.Handler?.DisconnectHandler();
-        cameraHost.Children.Remove(reader);
+        var currentReader = reader;
         reader = null;
+        try
+        {
+            if (DeviceHasCameraFlash() && currentReader.IsTorchOn)
+                currentReader.IsTorchOn = false;
+        }
+        catch (Exception) { }
+        try { currentReader.IsDetecting = false; } catch (Exception) { }
+        currentReader.BarcodesDetected -= OnDetected;
+        try { cameraHost.Children.Remove(currentReader); } catch (Exception) { }
+        try { currentReader.Handler?.DisconnectHandler(); } catch (Exception) { }
+    }
+
+    private static bool DeviceHasCameraFlash()
+    {
+#if ANDROID
+        try
+        {
+            return Android.App.Application.Context?.PackageManager?.HasSystemFeature(Android.Content.PM.PackageManager.FeatureCameraFlash) == true;
+        }
+        catch (Exception) { return false; }
+#else
+        return false;
+#endif
     }
 }
