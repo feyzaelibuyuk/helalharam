@@ -960,6 +960,14 @@ public static class UiCatalog
         ["communityNoVotesYet"] = ["Henüz topluluk oyu verilmedi", "No community votes yet", "لا توجد أصوات من المجتمع بعد"],
         ["communityVoteBoxTitle"] = ["Topluluk Oylama Oranı", "Community Voting Ratio", "نسبة تصويت المجتمع"],
         ["communityContributorCard"] = ["Katkı Özeti ve Rozet", "Contributor Summary & Badge", "ملخص المساهمة والشارة"],
+        ["altOpenShort"] = ["Aç", "Open", "فتح"],
+        ["altCountHeading"] = ["Alternatif Ürünler ({0})", "Alternative Products ({0})", "المنتجات البديلة ({0})"],
+        ["altDemoCountHeading"] = ["Örnek Alternatifler ({0})", "Example Alternatives ({0})", "البدائل التجريبية ({0})"],
+        ["allergenAlertBanner"] = ["⚠ Kişisel Alerjen / Diyet Uyarısı ({0} eşleşme)", "⚠ Personal Allergen / Diet Alert ({0} matches)", "⚠ تنبيه شخصي للحساسية أو الحمية ({0} تطابق)"],
+        ["allergenSafeNote"] = ["Kişisel Alerjen / Diyet Kontrolü", "Personal Allergen / Diet Check", "فحص الحساسية والحمية الشخصي"],
+        ["productReportSubtitle"] = ["Analiz Raporu", "Analysis Report", "تقرير التحليل"],
+        ["productIngredientsAccordion"] = ["İçindekilerin Tamamı (Orijinal & Çeviri)", "Full Ingredients (Original & Translation)", "كامل المكونات (الأصل والترجمة)"],
+        ["productSourceCardTitle"] = ["Kaynak / Sertifika", "Source / Certificate", "المصدر / الشهادة"],
     };
     public static string Text(string key, string? language) => Entries.TryGetValue(key, out var values)
         ? values[Normalize(language) switch { "en" => 1, "ar" => 2, _ => 0 }] : key;

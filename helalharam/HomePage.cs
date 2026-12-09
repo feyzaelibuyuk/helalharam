@@ -59,6 +59,7 @@ public sealed class HomePage : TabbedPage
     {
         var stack = Stack(Ui.T("menuHeading"), Ui.T("menuIntro"));
         var input = new Editor { Placeholder = Ui.T("menuExample"), HeightRequest = 130 };
+        var menuAllergens = new VerticalStackLayout { Spacing = 10 };
         var output = Text("");
         stack.Add(Action(Ui.T("menuNearby"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage()))));
         stack.Add(Action(Ui.T("menuReadPhoto"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new OcrPage(1)))));
@@ -68,14 +69,17 @@ public sealed class HomePage : TabbedPage
         var sourceLanguage = new Picker { Title = Ui.T("menuSourceLanguage"), ItemsSource = sourceLanguages.Select(x => x.Name).ToArray(), SelectedIndex = Array.FindIndex(sourceLanguages, x => x.Code == defaultSource) };
         stack.Add(sourceLanguage);
         stack.Add(input);
-        stack.Add(Action(Ui.T("menuPrepareQuestions"), (_, _) =>
+        stack.Add(Action(Ui.T("menuPrepareQuestions"), async (_, _) =>
         {
             var value = input.Text?.Trim() ?? "";
+            menuAllergens.Clear();
             if (value.Length == 0) { output.Text = Ui.T("menuEnterText"); return; }
             var selectedSource = sourceLanguage.SelectedIndex >= 0 ? sourceLanguages[sourceLanguage.SelectedIndex].Code : "other";
+            await DeviceFoodPreferences.AppendAsync(this, menuAllergens, value, selectedSource);
             var suggestions = MenuQuestions.Prepare(value, selectedSource);
             output.Text = Ui.T("menuQuestionsTurkishNote") + "\n\n" + suggestions;
         }));
+        stack.Add(menuAllergens);
         stack.Add(output);
         return Page(Ui.T("menu"), stack);
     }

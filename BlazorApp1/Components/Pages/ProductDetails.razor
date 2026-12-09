@@ -1,68 +1,134 @@
 @page "/products/{Id:int}"
 @using BlazorApp1.Models
 @using BlazorApp1.Services
+@using HelalRehber.Shared
 @inject ProductCatalog Catalog
 
 <PageTitle>@Ui.T("productDetails") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a><span class="beta-pill">@Ui.T("productDetails")</span></header>
+    <header class="topbar">
+        <a class="brand" href="/">@Ui.T("backCatalog")</a>
+        <a href="/ecodes" data-enhance-nav="false">@Ui.T("ecodesNav")</a>
+        <span class="beta-pill">@Ui.T("productDetails")</span>
+    </header>
     @if (error is not null)
     {
         <div class="empty-state" role="alert">@error <a href="@($"/products/{Id}")" data-enhance-nav="false">Tekrar dene</a></div>
     }
     else if (loading)
     {
-        <div class="empty-state">Ürün yükleniyor…</div>
+        <div class="empty-state">@Ui.T("productLoading")</div>
     }
     else if (detail is null)
     {
-        <div class="empty-state">Ürün bulunamadı. <a href="/">Katalogda tekrar ara</a></div>
+        <div class="empty-state">@Ui.T("productNotFound") <a href="/">@Ui.T("productSearchAgain")</a></div>
     }
     else
     {
         var p = detail.Product;
+        var (bannerCss, bannerIcon) = AssessmentStyle(p.Assessment);
+        var ingredientSource = p.OriginalIngredients.Length > 0 ? p.OriginalIngredients : p.Ingredients;
+        var mentionedCodes = ECodeCatalog.ExtractMentionedCodes(ingredientSource);
+
         <section class="hero">
-            <div class="eyebrow">@(p.IsDemo ? "KURGU DEMO KAYIT · GERÇEK ÜRÜN DEĞİLDİR" : "KAYNAĞIYLA ÜRÜN BİLGİSİ")</div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> @(p.IsDemo ? "KURGU DEMO KAYIT · GERÇEK ÜRÜN DEĞİLDİR" : "KAYNAĞIYLA ÜRÜN BİLGİSİ")</div>
             <h1>@p.Name</h1>
-            <a href="@($"/corrections/catalog/{p.Id}")" data-enhance-nav="false">Bilgi düzeltme öner →</a>
-<BlazorApp1.Components.Shared.FavoriteButton Kind="catalog" Id="@(p.Id.ToString())" /><p>@p.Brand · @p.Category</p>
-            <span class="status status-review">Helal kaynak değerlendirmesi: @p.Assessment</span>
-            <p>@p.Note</p>
-        </section>
-        <BlazorApp1.Components.Shared.FoodPreferencePanel Text="@(p.OriginalIngredients.Length>0?p.OriginalIngredients:p.Ingredients)" Language="@p.IngredientsLanguage"/>
-        <section class="catalog-section"><div class="card-grid">
-            <article class="info-card"><h2>@Ui.T("ingredients")</h2><p class="ingredients">@p.Ingredients</p>
-                <h3>Özgün etiket metni</h3><p class="ingredients">@(p.OriginalIngredients.Length == 0 ? "Özgün metin henüz kaydedilmedi." : p.OriginalIngredients)</p>
-                <div class="card-source">İçerik dili: @(p.IngredientsLanguage.Length == 0 ? "Belirtilmedi" : p.IngredientsLanguage)</div>
-                <p><a href="@($"/translate/catalog/{p.Id}")" data-enhance-nav="false">İçindekilerin tamamını çevir →</a></p>
-                <p class="ingredients">Özgün metin korunur. Çeviri için aşağıdaki bağlantıdan metni kontrol edip ayrıca onay verin.</p>
-            </article>
-            <article class="info-card"><h2>Kaynak ve kayıt bilgisi</h2>
-                <p class="ingredients">@Ui.T("barcode"): @p.Barcode</p>
-                <p class="ingredients">Satış ülkesi: @(p.CountryCode.Length == 0 ? "Belirtilmedi" : p.CountryCode)</p>
-                <p class="ingredients">Kaynak: @p.Source</p>
-                <p class="ingredients">Kontrol tarihi: @(p.LastCheckedUtc?.ToString("dd.MM.yyyy") ?? "Henüz doğrulanmadı")</p>
-                <p class="ingredients">@(p.IsDemo ? "Demo — doğrulanmış değerlendirme değildir." : p.IsVerified ? "Kayıtlı kaynak kontrol edilmiş." : "Kaynak kontrolü tamamlanmadı.")</p>
-                @if (SafeSource(p.SourceUrl)) { <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">@Ui.T("openSource")</a> }
-                else { <p class="ingredients">Kaynak bağlantısı yok.</p> }
-            </article>
-        </div></section>
-        <section class="catalog-section"><h2>@(p.IsDemo ? "Örnek alternatifler" : "Uygun alternatifler")</h2>
-            <p class="ingredients">@detail.AlternativeMessage</p>
-            <div class="card-grid">
-                @foreach (var alternative in detail.Alternatives)
-                {
-                    <article class="info-card"><span class="status status-review">@(alternative.Product.IsDemo ? "DEMO · UYGUNLUĞU DOĞRULANMADI" : alternative.Product.Assessment)</span>
-                        <h3>@alternative.Product.Name</h3><p class="ingredients">@alternative.Reason</p>
-                        <p class="ingredients">@alternative.Product.Ingredients</p>
-                        <div class="card-source">@alternative.Product.Source</div>
-                        <a href="@($"/products/{alternative.Product.Id}")">@Ui.T("productAlternativeDetails")</a>
-                    </article>
-                }
+            <p class="ingredients" style="font-size:14px">@p.Brand · @p.Category · @Ui.T("barcode"): @p.Barcode</p>
+            <div class="assessment-banner @bannerCss">
+                <div class="assessment-icon">@bannerIcon</div>
+                <div>
+                    <div class="assessment-title">@Ui.T("productHalalSourceAssessment"): @p.Assessment</div>
+                    <p class="assessment-note">@p.Note</p>
+                    <span class="assessment-source-pill">@Ui.T("source"): @p.Source</span>
+                </div>
             </div>
-            @if (detail.Alternatives.Count == 0) { <div class="empty-state">@Ui.T("productNoAlternatives")</div> }
+            <div class="favorite-form-row" style="margin-top:14px">
+                <BlazorApp1.Components.Shared.FavoriteButton Kind="catalog" Id="@(p.Id.ToString())" />
+                <a class="fav-btn-secondary" style="display:inline-flex;align-items:center;text-decoration:none" href="@($"/corrections/catalog/{p.Id}")" data-enhance-nav="false">✎ @Ui.T("correctionSuggest")</a>
+            </div>
         </section>
-        <footer class="disclaimer"><p>Şüpheli veya yetersiz bilgi, kesin haram hükmü değildir. Demo kayıtlar gerçek ürün tavsiyesi veya sertifika değildir.</p></footer>
+
+        <BlazorApp1.Components.Shared.FoodPreferencePanel Text="@ingredientSource" Language="@p.IngredientsLanguage" />
+
+        <section class="catalog-section">
+            <div class="card-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <article class="info-card">
+                    <h2>@Ui.T("ingredients")</h2>
+                    <p class="ingredients">@p.Ingredients</p>
+                    <h3>@Ui.T("productOriginalLabel")</h3>
+                    <p class="ingredients">@(p.OriginalIngredients.Length == 0 ? Ui.T("productOriginalMissing") : p.OriginalIngredients)</p>
+                    <div class="card-source">@Ui.T("productIngredientLanguage"): @(p.IngredientsLanguage.Length == 0 ? Ui.T("unspecified") : p.IngredientsLanguage)</div>
+                    @if (mentionedCodes.Count > 0)
+                    {
+                        <div class="filter-chips" style="margin-top:10px">
+                            @foreach (var ec in mentionedCodes)
+                            {
+                                var css = ec.RiskLevel == ECodeCatalog.RiskRestricted ? "status-restricted" : ec.RiskLevel == ECodeCatalog.RiskLow ? "status-safe" : "status-review";
+                                <a class="status @css" style="text-decoration:none" href="@($"/ecodes?q={Uri.EscapeDataString(ec.Code)}")" data-enhance-nav="false">@ec.Code · @ec.Name</a>
+                            }
+                        </div>
+                    }
+                    <p style="margin-top:12px"><a href="@($"/translate/catalog/{p.Id}")" data-enhance-nav="false">@Ui.T("translateIngredients") →</a></p>
+                    <p class="ingredients">Özgün metin korunur. Çeviri için yukarıdaki bağlantıdan metni kontrol edip ayrıca onay verin.</p>
+                </article>
+                <article class="info-card">
+                    <h2>@Ui.T("productSourceInfo")</h2>
+                    <p class="ingredients">@Ui.T("barcode"): @p.Barcode</p>
+                    <p class="ingredients">@Ui.T("saleCountry"): @(p.CountryCode.Length == 0 ? Ui.T("unspecified") : p.CountryCode)</p>
+                    <p class="ingredients">@Ui.T("source"): @p.Source</p>
+                    <p class="ingredients">@Ui.T("productCheckedDate"): @(p.LastCheckedUtc?.ToString("dd.MM.yyyy") ?? Ui.T("notVerified"))</p>
+                    <p class="ingredients">@(p.IsDemo ? "Demo — doğrulanmış değerlendirme değildir." : p.IsVerified ? "Kayıtlı kaynak kontrol edilmiş." : "Kaynak kontrolü tamamlanmadı.")</p>
+                    @if (SafeSource(p.SourceUrl))
+                    {
+                        <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">@Ui.T("openSource")</a>
+                    }
+                    else
+                    {
+                        <p class="ingredients">@Ui.T("productSourceMissing")</p>
+                    }
+                </article>
+            </div>
+        </section>
+
+        <section class="catalog-section">
+            <div class="section-heading">
+                <div>
+                    <div class="section-kicker">@(p.IsDemo ? "DEMO ÖNERİLER" : "KAYNAKLI ÖNERİLER")</div>
+                    <h2>@Ui.F(p.IsDemo ? "altDemoCountHeading" : "altCountHeading", detail.Alternatives.Count)</h2>
+                </div>
+            </div>
+            <p class="ingredients">@detail.AlternativeMessage</p>
+            @if (detail.Alternatives.Count == 0)
+            {
+                <div class="empty-state">@Ui.T("productNoAlternatives")</div>
+            }
+            else
+            {
+                <div class="alt-card-list">
+                    @foreach (var alternative in detail.Alternatives)
+                    {
+                        var isDemoAlt = alternative.Product.IsDemo;
+                        <article class="alt-card">
+                            <div class="alt-card-main">
+                                <div class="alt-card-top">
+                                    <span class="alt-dot @(isDemoAlt ? "alt-dot-demo" : "alt-dot-verified")"></span>
+                                    <span class="status @(isDemoAlt ? "status-review" : "status-safe")">@(isDemoAlt ? "▲ DEMO · UYGUNLUĞU DOĞRULANMADI" : "● " + alternative.Product.Assessment)</span>
+                                </div>
+                                <h3>@alternative.Product.Name</h3>
+                                <p class="alt-brand">@alternative.Product.Brand · @alternative.Reason</p>
+                                <p class="ingredients" style="margin:4px 0 6px">@alternative.Product.Ingredients</p>
+                                <div class="card-source" style="margin-top:0">@alternative.Product.Source</div>
+                            </div>
+                            <div class="alt-card-action">
+                                <a class="alt-open-btn" href="@($"/products/{alternative.Product.Id}")" data-enhance-nav="false">@Ui.T("altOpenShort") →</a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
+        <footer class="disclaimer"><span>ⓘ</span><p>@Ui.T("productDisclaimer")</p></footer>
     }
 </main>
 
@@ -82,5 +148,13 @@
     }
     private static bool SafeSource(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+    private static (string Css, string Icon) AssessmentStyle(string assessment)
+    {
+        var text = (assessment ?? "").ToLowerInvariant();
+        if (text.Contains("uygun değil") || text.Contains("kısıtlı") || text.Contains("haram"))
+            return ("assessment-restricted", "⛔");
+        if (text.Contains("risk bulunmadı") || text == "uygun")
+            return ("assessment-safe", "✓");
+        return ("assessment-uncertain", "⚠");
+    }
 }
-
