@@ -1,20 +1,130 @@
 @using BlazorApp1.Services
-@if(Items.Count==0){<div class="empty-state">@Ui.T("communityEmpty")</div>}
-@foreach(var card in Items){<article class="info-card community-card"><h2>@card.Input.Place · @card.Input.Food</h2><p>@card.Input.City · @card.Input.Country · @Ui.T("communityVisit"): @card.Input.VisitedOn?.ToString("dd.MM.yyyy")</p>
-@if(card.Input.VisitedOn<DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-180)){<p>@Ui.T("communityOldVisit")</p>}
-<p><strong>@Ui.T("communityUnverifiedExperience")</strong></p><h3>@Ui.T("communityAskedQuestion")</h3><p style="white-space:pre-wrap">@card.Input.Question</p><h3>@Ui.T("communityReceivedAnswer")</h3><p style="white-space:pre-wrap">@card.Input.Answer</p>
-@if(HelalRehber.Shared.CertificateAuthorities.SafeHttps(card.Input.SourceUrl)){<p><a href="@card.Input.SourceUrl" target="_blank" rel="noopener noreferrer ugc nofollow">@Ui.T("communityUserSource")</a></p>}
-<p>@card.Author · <span class="beta-pill">@Ui.T(BadgeKey(card.Stats.Badge))</span></p><p>@Ui.T("communityPublishedCount"): @card.Stats.Published · @Ui.T("communitySourcedCount"): @card.Stats.Sourced · @Ui.T("communityHelpfulCount"): @card.Stats.Helpful</p>
-<p>@Ui.T("communityBadgeDisclaimer")</p><p>@Ui.T(StatusKey(card.Status))</p>
-@if(card.Status=="published"){
-<p>@Ui.T("communityHelpful"): @card.Helpful · @Ui.T("communityOutdated"): @card.Outdated</p>
-@if(!card.Own){<p>@Ui.T("communityMyVote"): @Ui.T(VoteKey(card.MyVote))</p><form method="post" action="/community/vote" data-enhance="false"><AntiforgeryToken/><input type="hidden" name="id" value="@card.Id"/><button type="submit" name="value" value="helpful">@Ui.T("communityHelpful")</button> <button type="submit" name="value" value="outdated">@Ui.T("communityOutdated")</button> <button type="submit" name="value" value="clear">@Ui.T("communityClearVote")</button></form>}
-else{<p>@Ui.T("communityOwnVote")</p>}}
-@if(card.Own&&card.Status!="withdrawn"){<form method="post" action="/community/withdraw" data-enhance="false"><AntiforgeryToken/><input type="hidden" name="id" value="@card.Id"/><input type="hidden" name="revision" value="@card.Revision"/><button type="submit">@Ui.T("communityWithdrawPost")</button></form>}
-</article>}
+@if (Items.Count == 0)
+{
+    <div class="empty-state">@Ui.T("communityEmpty")</div>
+}
+@foreach (var card in Items)
+{
+    <article class="info-card community-card">
+        <div class="card-top">
+            <span class="status @(StatusCss(card.Status))">@Ui.T(StatusKey(card.Status))</span>
+            <span class="community-date">@card.Input.City · @card.Input.Country · @Ui.T("communityVisit"): @card.Input.VisitedOn?.ToString("dd.MM.yyyy")</span>
+        </div>
+
+        <h2>@card.Input.Place · @card.Input.Food</h2>
+
+        @if (card.Input.VisitedOn < DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-180))
+        {
+            <p class="community-old-banner">⚠ @Ui.T("communityOldVisit")</p>
+        }
+
+        <p class="community-unverified-note"><strong>@Ui.T("communityUnverifiedExperience")</strong></p>
+
+        <div class="community-qa-box">
+            <h3>@Ui.T("communityAskedQuestion")</h3>
+            <p style="white-space:pre-wrap">@card.Input.Question</p>
+            <h3>@Ui.T("communityReceivedAnswer")</h3>
+            <p style="white-space:pre-wrap">@card.Input.Answer</p>
+        </div>
+
+        @if (HelalRehber.Shared.CertificateAuthorities.SafeHttps(card.Input.SourceUrl))
+        {
+            <p><a href="@card.Input.SourceUrl" target="_blank" rel="noopener noreferrer ugc nofollow">@Ui.T("communityUserSource") ↗</a></p>
+        }
+
+        <div class="contributor-badge-card tier-@card.Stats.BadgeTier">
+            <div class="contributor-header">
+                <div>
+                    <div class="contributor-kicker">@Ui.T("communityContributorCard")</div>
+                    <strong class="contributor-name">@card.Author</strong>
+                </div>
+                <span class="badge-pill tier-@card.Stats.BadgeTier">@card.Stats.BadgeIcon @Ui.T(BadgeKey(card.Stats.Badge))</span>
+            </div>
+            <div class="contributor-stats-grid">
+                <div class="stat-tile"><span class="stat-value">@card.Stats.Published</span><span class="stat-label">@Ui.T("communityPublishedCount")</span></div>
+                <div class="stat-tile"><span class="stat-value">@card.Stats.Sourced</span><span class="stat-label">@Ui.T("communitySourcedCount")</span></div>
+                <div class="stat-tile"><span class="stat-value">@card.Stats.Helpful</span><span class="stat-label">@Ui.T("communityHelpfulCount")</span></div>
+            </div>
+            <p class="contributor-disclaimer">@Ui.T("communityBadgeDisclaimer")</p>
+        </div>
+
+        @if (card.Status == "published")
+        {
+            <div class="vote-ratio-panel">
+                <div class="vote-ratio-header">
+                    <strong>@Ui.T("communityVoteBoxTitle")</strong>
+                    <span class="vote-ratio-counts">@Ui.T("communityHelpful"): @card.Helpful · @Ui.T("communityOutdated"): @card.Outdated</span>
+                </div>
+                @if (card.TotalVotes > 0)
+                {
+                    <div class="vote-bar-track" role="img" aria-label="@Ui.F("communityVoteRatioSummary", card.HelpfulPercent, card.OutdatedPercent, card.TotalVotes)">
+                        <div class="vote-bar-helpful" style="@($"width:{card.HelpfulPercent}%")"></div>
+                        <div class="vote-bar-outdated" style="@($"width:{card.OutdatedPercent}%")"></div>
+                    </div>
+                    <div class="vote-ratio-percent">@Ui.F("communityVoteRatioSummary", card.HelpfulPercent, card.OutdatedPercent, card.TotalVotes)</div>
+                }
+                else
+                {
+                    <div class="vote-bar-track vote-bar-empty" aria-hidden="true"></div>
+                    <div class="vote-ratio-percent">@Ui.T("communityNoVotesYet")</div>
+                }
+
+                @if (!card.Own)
+                {
+                    <p class="my-vote-status">@Ui.T("communityMyVote"): @Ui.T(VoteKey(card.MyVote))</p>
+                    <form method="post" action="/community/vote" data-enhance="false" class="vote-actions-row">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="id" value="@card.Id" />
+                        <button type="submit" name="value" value="helpful" class="vote-btn @(card.MyVote == "helpful" ? "vote-btn-helpful-active" : "")">👍 @Ui.T("communityHelpful")</button>
+                        <button type="submit" name="value" value="outdated" class="vote-btn @(card.MyVote == "outdated" ? "vote-btn-outdated-active" : "")">⏳ @Ui.T("communityOutdated")</button>
+                        <button type="submit" name="value" value="clear" class="vote-btn">@Ui.T("communityClearVote")</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="my-vote-status">@Ui.T("communityOwnVote")</p>
+                }
+            </div>
+        }
+
+        @if (card.Own && card.Status != "withdrawn")
+        {
+            <form method="post" action="/community/withdraw" data-enhance="false">
+                <AntiforgeryToken />
+                <input type="hidden" name="id" value="@card.Id" />
+                <input type="hidden" name="revision" value="@card.Revision" />
+                <button type="submit" class="fav-btn-secondary">@Ui.T("communityWithdrawPost")</button>
+            </form>
+        }
+    </article>
+}
+
 @code {
-    [Parameter,EditorRequired] public List<CommunityCard> Items {get;set;}=[];
-    private static string StatusKey(string status)=>status switch {"pending"=>"communityStatusPending","published"=>"communityStatusPublished","hidden"=>"communityStatusHidden","withdrawn"=>"communityStatusWithdrawn",_=>"communityStatusUnknown"};
-    private static string BadgeKey(string badge)=>badge switch {"Düzenli katkı"=>"communityBadgeRegular","İlk paylaşım"=>"communityBadgeFirst",_=>"communityBadgeNew"};
-    private static string VoteKey(string vote)=>vote switch {"helpful"=>"communityHelpful","outdated"=>"communityOutdated",_=>"communityNoVote"};
+    [Parameter, EditorRequired] public List<CommunityCard> Items { get; set; } = [];
+    private static string StatusKey(string status) => status switch
+    {
+        "pending" => "communityStatusPending",
+        "published" => "communityStatusPublished",
+        "hidden" => "communityStatusHidden",
+        "withdrawn" => "communityStatusWithdrawn",
+        _ => "communityStatusUnknown"
+    };
+    private static string StatusCss(string status) => status switch
+    {
+        "published" => "status-safe",
+        "hidden" => "status-restricted",
+        _ => "status-review"
+    };
+    private static string BadgeKey(string badge) => badge switch
+    {
+        "Düzenli katkı" => "communityBadgeRegular",
+        "İlk paylaşım" => "communityBadgeFirst",
+        _ => "communityBadgeNew"
+    };
+    private static string VoteKey(string vote) => vote switch
+    {
+        "helpful" => "communityHelpful",
+        "outdated" => "communityOutdated",
+        _ => "communityNoVote"
+    };
 }

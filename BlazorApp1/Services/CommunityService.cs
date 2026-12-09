@@ -22,8 +22,15 @@ public sealed record CommunityResult(int HttpStatus,string Message);
 public sealed record ContributorStats(int Published,int Sourced,int Helpful)
 {
     public string Badge=>Published>=3?"Düzenli katkı":Published>0?"İlk paylaşım":"Yeni katılımcı";
+    public string BadgeTier=>Published>=3?"regular":Published>0?"first":"new";
+    public string BadgeIcon=>Published>=3?"★":Published>0?"✦":"○";
 }
-public sealed record CommunityCard(Guid Id,CommunityInput Input,string Author,ContributorStats Stats,int Helpful,int Outdated,string MyVote,bool Own,string Status,int Revision);
+public sealed record CommunityCard(Guid Id,CommunityInput Input,string Author,ContributorStats Stats,int Helpful,int Outdated,string MyVote,bool Own,string Status,int Revision)
+{
+    public int TotalVotes=>Helpful+Outdated;
+    public int HelpfulPercent=>TotalVotes==0?0:(int)Math.Round(Helpful*100.0/TotalVotes,MidpointRounding.AwayFromZero);
+    public int OutdatedPercent=>TotalVotes==0?0:100-HelpfulPercent;
+}
 public sealed record CommunityList(List<CommunityCard> Items,int Page,int Total);
 public sealed record CommunityDetail(CommunityPost Row,CommunityInput Input,List<CommunityDecision> History);
 public sealed class CommunityService(IDbContextFactory<AppDbContext> factory,AdminAccess access)

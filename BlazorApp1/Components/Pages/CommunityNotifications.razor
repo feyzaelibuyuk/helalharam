@@ -4,16 +4,47 @@
 @inject IHttpContextAccessor Context
 <PageTitle>@Ui.T("communityNotificationsTitle") | Helal Rehber</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-<header class="topbar"><a class="brand" href="/community">← @Ui.T("communityTitle")</a><a href="/community/mine" data-enhance-nav="false">@Ui.T("communityMyPosts")</a></header>
-<h1>@Ui.T("communityNotificationsTitle")</h1>
-<p>@Ui.T("communityNotificationsIntro")</p>
-<a class="action-link" href="/community/notifications" data-enhance-nav="false">@Ui.T("communityRefreshNotifications")</a>
-@if(items.Count == 0){<section class="info-card"><h2>@Ui.T("communityNoNotifications")</h2><p>@Ui.T("communityNotificationsEmptyHint")</p></section>}
-@foreach(var item in items){<section class="info-card"><h2>@item.Place · @item.Food</h2><p><strong>@Ui.T(StatusKey(item.Status))</strong></p><p><time datetime="@item.CreatedUtc.ToString("O")">@item.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</time> · @Ui.F("communityChangedAt", item.Revision)</p><p>@Ui.F("communitySubmission", item.PostId)</p><a href="/community/mine" data-enhance-nav="false">@Ui.T("communityShowCurrent")</a></section>}
-<p>@Ui.T("communityNotificationDisclaimer")</p>
+    <header class="topbar">
+        <a class="brand" href="/community">← @Ui.T("communityTitle")</a>
+        <a href="/community/mine" data-enhance-nav="false">@Ui.T("communityMyPosts")</a>
+    </header>
+    <section class="hero">
+        <h1>@Ui.T("communityNotificationsTitle")</h1>
+        <p>@Ui.T("communityNotificationsIntro")</p>
+        <a class="search-button" style="display:inline-flex;align-items:center;text-decoration:none" href="/community/notifications" data-enhance-nav="false">@Ui.T("communityRefreshNotifications")</a>
+    </section>
+    <section class="catalog-section">
+        @if (items.Count == 0)
+        {
+            <div class="empty-state"><strong>@Ui.T("communityNoNotifications")</strong><p>@Ui.T("communityNotificationsEmptyHint")</p></div>
+        }
+        @foreach (var item in items)
+        {
+            var isPublished = item.Status == "published";
+            <article class="info-card notice-card">
+                <div class="notice-row">
+                    <div class="notice-icon @(isPublished ? "notice-icon-ok" : "notice-icon-info")">@(isPublished ? "✓" : "ⓘ")</div>
+                    <div class="notice-body">
+                        <h2>@Ui.T(StatusKey(item.Status))</h2>
+                        <p class="ingredients">@item.Place · @item.Food</p>
+                        <p class="notice-meta"><time datetime="@item.CreatedUtc.ToString("O")">@item.CreatedUtc.ToString("dd.MM.yyyy HH:mm") UTC</time> · @Ui.F("communityChangedAt", item.Revision) · @Ui.F("communitySubmission", item.PostId)</p>
+                        <a href="/community/mine" data-enhance-nav="false">@Ui.T("communityShowCurrent") →</a>
+                    </div>
+                </div>
+            </article>
+        }
+        <p class="ingredients" style="margin-top:16px">@Ui.T("communityNotificationDisclaimer")</p>
+    </section>
 </main>
 @code {
-private List<CommunityService.StatusNotice> items = [];
-protected override async Task OnParametersSetAsync() => items = await Community.NoticesAsync(Identity.Read(Context.HttpContext));
-private static string StatusKey(string status) => status switch { "pending"=>"communityStatusPending", "published"=>"communityStatusPublished", "hidden"=>"communityStatusHidden", "withdrawn"=>"communityStatusWithdrawn", _=>"communityStatusUnknown" };
+    private List<CommunityService.StatusNotice> items = [];
+    protected override async Task OnParametersSetAsync() => items = await Community.NoticesAsync(Identity.Read(Context.HttpContext));
+    private static string StatusKey(string status) => status switch
+    {
+        "pending" => "communityStatusPending",
+        "published" => "communityStatusPublished",
+        "hidden" => "communityStatusHidden",
+        "withdrawn" => "communityStatusWithdrawn",
+        _ => "communityStatusUnknown"
+    };
 }

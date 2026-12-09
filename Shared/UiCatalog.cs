@@ -956,6 +956,10 @@ public static class UiCatalog
         ["favoritesChooseListTitle"] = ["Hangi kişisel listeye eklensin?", "Which personal list should this be added to?", "إلى أي قائمة شخصية تريد الإضافة؟"],
         ["favoritesManageTitle"] = ["Favori kaydını yönet", "Manage favorite item", "إدارة العنصر المفضل"],
         ["favoritesEmptyFiltered"] = ["Bu kişisel listede henüz kayıtlı ürün yok.", "There are no saved products in this personal list yet.", "لا توجد منتجات محفوظة في هذه القائمة الشخصية بعد."],
+        ["communityVoteRatioSummary"] = ["%{0} Yararlı · %{1} Güncel değil ({2} oy)", "{0}% Helpful · {1}% Outdated ({2} votes)", "%{0} مفيد · %{1} غير محدّث ({2} صوت)"],
+        ["communityNoVotesYet"] = ["Henüz topluluk oyu verilmedi", "No community votes yet", "لا توجد أصوات من المجتمع بعد"],
+        ["communityVoteBoxTitle"] = ["Topluluk Oylama Oranı", "Community Voting Ratio", "نسبة تصويت المجتمع"],
+        ["communityContributorCard"] = ["Katkı Özeti ve Rozet", "Contributor Summary & Badge", "ملخص المساهمة والشارة"],
     };
     public static string Text(string key, string? language) => Entries.TryGetValue(key, out var values)
         ? values[Normalize(language) switch { "en" => 1, "ar" => 2, _ => 0 }] : key;
