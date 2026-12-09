@@ -1,4 +1,6 @@
 ﻿using System.Net.Http.Json;
+using HelalRehber.Shared;
+using Microsoft.Maui.Controls.Shapes;
 
 namespace helalharam;
 
@@ -6,24 +8,45 @@ public sealed class OffProductPage : ContentPage
 {
     private readonly HttpClient client;
     private readonly string barcode;
-    private readonly VerticalStackLayout body = new() { Padding = 22, Spacing = 14 };
+    private readonly VerticalStackLayout body = new() { Padding = new Thickness(18, 16, 18, 28), Spacing = 14 };
     private bool loading;
+
     public OffProductPage(string code, HttpClient httpClient)
     {
-        barcode = code; client = httpClient; Title = "Gerçek ürün";
-        BackgroundColor = Color.FromArgb("#F8F8F4");
+        barcode = code;
+        client = httpClient;
+        Title = Ui.T("productDetails");
+        BackgroundColor = Color.FromArgb("#F7F9F8");
+        FlowDirection = Ui.Direction;
         Content = new ScrollView { Content = body };
-        ToolbarItems.Add(new ToolbarItem("Kapat", null, async () => await Navigation.PopModalAsync()));
+        ToolbarItems.Add(new ToolbarItem(Ui.T("close"), null, async () =>
+        {
+            if (Navigation.NavigationStack.Count > 1) await Navigation.PopAsync();
+            else await Navigation.PopModalAsync();
+        }));
     }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         if (!loading) await LoadAsync();
     }
-    private void Text(string text, int size = 16) => body.Add(new Label { Text = text, FontSize = size, TextColor = Color.FromArgb("#20312C") });
+
+    private static Border Card(View content, string bg = "#FFFFFF", string stroke = "#E5ECE8", double strokeThickness = 1) => new()
+    {
+        Content = content,
+        Padding = 15,
+        BackgroundColor = Color.FromArgb(bg),
+        Stroke = Color.FromArgb(stroke),
+        StrokeThickness = strokeThickness,
+        StrokeShape = new RoundRectangle { CornerRadius = 16 }
+    };
+
     private async Task LoadAsync()
     {
-        loading = true; body.Clear(); Text("Open Food Facts sorgulanıyor…");
+        loading = true;
+        body.Clear();
+        body.Add(Card(new Label { Text = Ui.T("offLoading"), FontSize = 15, TextColor = Color.FromArgb("#6B7B74") }));
         try
         {
             using var response = await client.GetAsync($"api/off/products/{Uri.EscapeDataString(barcode)}");
@@ -31,94 +54,259 @@ public sealed class OffProductPage : ContentPage
             body.Clear();
             if (result?.Product is not { } p)
             {
-                Text(result?.Message ?? "Ürün bilgisi alınamadı.");
+                var notFound = new VerticalStackLayout { Spacing = 10 };
+                notFound.Add(new Label { Text = "⚠ " + (result?.Message ?? "Ürün bilgisi alınamadı."), FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#B5720C") });
+                body.Add(Card(notFound, "#FDF6DF", "#EAD89B", 1.2));
                 ReadLabel();
                 if (response.StatusCode is System.Net.HttpStatusCode.BadGateway or System.Net.HttpStatusCode.TooManyRequests) Retry();
                 return;
             }
-            body.Add(DeviceFavorites.Button(this, new HelalRehber.Shared.FavoriteItem("off", p.Barcode, p.Name, p.Brand)));
-            var correction = new Button { Text = "Bilgi düzeltme öner" };
-            correction.Clicked += async (_, _) => await Navigation.PushAsync(new CorrectionPage("off", p.Barcode, p.Name, client));
-            body.Add(correction);
-            Text(p.Name, 26); Text(p.Brand); Text($"Barkod: {p.Barcode}");
+
+            // 1. Product Header Card (matches Paketli Gıda Sonucu mockup)
+            var headerContent = new VerticalStackLayout { Spacing = 12 };
+            var headerRow = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(56)), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 12 };
             if (Uri.TryCreate(p.ImageUrl, UriKind.Absolute, out var image) && image.Scheme == "https" && image.Host == "images.openfoodfacts.org")
-                body.Add(new Image { Source = ImageSource.FromUri(image), HeightRequest = 220, Aspect = Aspect.AspectFit });
-            await DeviceFoodPreferences.AppendAsync(this,body,p.Ingredients,p.IngredientsLanguage,p.Allergens,p.Traces);
-            Text("Helal kaynak kuralları: "+p.Assessment, 20); Text(p.AssessmentNote);
-            if (p.IngredientAssessment is { } evaluation)
             {
-                Text(evaluation.Profile); Text($"Kural sürümü: {evaluation.RuleVersion}", 13); Text(evaluation.Coverage, 13);
+                headerRow.Add(new Border
+                {
+                    WidthRequest = 56,
+                    HeightRequest = 56,
+                    Stroke = Color.FromArgb("#E5ECE8"),
+                    BackgroundColor = Colors.White,
+                    StrokeShape = new RoundRectangle { CornerRadius = 14 },
+                    Content = new Image { Source = ImageSource.FromUri(image), WidthRequest = 56, HeightRequest = 56, Aspect = Aspect.AspectFit }
+                }, 0, 0);
+            }
+            else
+            {
+                headerRow.Add(new Border
+                {
+                    WidthRequest = 56,
+                    HeightRequest = 56,
+                    StrokeThickness = 0,
+                    BackgroundColor = Color.FromArgb("#EEF3F0"),
+                    StrokeShape = new RoundRectangle { CornerRadius = 14 },
+                    Content = new Label { Text = "📦", FontSize = 24, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+                }, 0, 0);
+            }
+
+            var titles = new VerticalStackLayout { Spacing = 3 };
+            titles.Add(new Label { Text = "OPEN FOOD FACTS", FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#6B7B74") });
+            titles.Add(new Label { Text = p.Name, FontSize = 19, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
+            titles.Add(new Label { Text = $"{p.Brand} • {Ui.T("barcode")}: {p.Barcode}", FontSize = 12, TextColor = Color.FromArgb("#6B7B74") });
+            headerRow.Add(titles, 1, 0);
+            headerContent.Add(headerRow);
+            headerContent.Add(DeviceFavorites.Button(this, new FavoriteItem("off", p.Barcode, p.Name, p.Brand)));
+            body.Add(Card(headerContent));
+
+            // 2. Hero Status Banner (Red / Yellow / Green + Icon + Text)
+            var (bannerBg, bannerStroke, bannerFg, iconBg, symbol) = AssessmentVisual(p.Assessment);
+            var bannerGrid = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(38)), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 12 };
+            bannerGrid.Add(new Border
+            {
+                WidthRequest = 38,
+                HeightRequest = 38,
+                StrokeThickness = 0,
+                BackgroundColor = Color.FromArgb(iconBg),
+                StrokeShape = new RoundRectangle { CornerRadius = 19 },
+                VerticalOptions = LayoutOptions.Start,
+                Content = new Label { Text = symbol, FontSize = 18, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+            }, 0, 0);
+
+            var bannerInfo = new VerticalStackLayout { Spacing = 6 };
+            bannerInfo.Add(new Label { Text = p.Assessment.ToUpperInvariant(), FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(bannerFg) });
+            bannerInfo.Add(new Label { Text = p.AssessmentNote, FontSize = 13, TextColor = Color.FromArgb("#2C3B34") });
+            bannerInfo.Add(new Border
+            {
+                Padding = new Thickness(10, 5),
+                BackgroundColor = Color.FromArgb("#FFFFFFCC"),
+                StrokeThickness = 0,
+                HorizontalOptions = LayoutOptions.Start,
+                StrokeShape = new RoundRectangle { CornerRadius = 8 },
+                Content = new Label { Text = "Kaynak: Open Food Facts" + (result.FromCache ? " (önbellekten)" : ""), FontSize = 11, TextColor = Color.FromArgb("#4B5C54") }
+            });
+            bannerGrid.Add(bannerInfo, 1, 0);
+            body.Add(Card(bannerGrid, bannerBg, bannerStroke, 1.2));
+
+            // 3. Prominent Personal Allergen / Diet Alert Panel
+            await DeviceFoodPreferences.AppendAsync(this, body, p.Ingredients, p.IngredientsLanguage, p.Allergens, p.Traces);
+
+            // 4. 2-Column Compact Summary Cards (Kaynak Alerjen Etiketleri | Sertifika Bilgisi)
+            var twoCol = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 10 };
+            var leftCard = new VerticalStackLayout { Spacing = 4 };
+            leftCard.Add(new Label { Text = "Kaynak Alerjenleri", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
+            leftCard.Add(new Label { Text = $"Alerjen: {Join(p.Allergens)}", FontSize = 12, TextColor = Color.FromArgb("#18241F") });
+            leftCard.Add(new Label { Text = $"Eser: {Join(p.Traces)}", FontSize = 11, TextColor = Color.FromArgb("#6B7B74") });
+            twoCol.Add(Card(leftCard), 0, 0);
+
+            var rightCard = new VerticalStackLayout { Spacing = 4 };
+            rightCard.Add(new Label { Text = "Sertifika Bilgisi", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
+            var hasCert = p.Certificate is { Number.Length: > 0 };
+            rightCard.Add(new Label
+            {
+                Text = hasCert ? $"✓ {p.Certificate!.Issuer} ({p.Certificate.Number})" : "✕ " + (p.Certificate?.Message ?? "Resmî sertifika kaydı yok"),
+                FontSize = 12,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Color.FromArgb(hasCert ? "#0F8A43" : "#4B5C54")
+            });
+            twoCol.Add(Card(rightCard), 1, 0);
+            body.Add(twoCol);
+
+            // 5. Rule Findings (if any)
+            if (p.IngredientAssessment is { Findings.Count: > 0 } evaluation)
+            {
+                var findStack = new VerticalStackLayout { Spacing = 10 };
+                findStack.Add(new Label { Text = $"İÇERİK BULGULARI ({evaluation.Findings.Count})", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
                 foreach (var finding in evaluation.Findings)
                 {
-                    Text(finding.Ingredient, 19); Text($"Etikette eşleşen: {finding.MatchedText}"); Text(finding.Reason);
-                    var uri = new Uri(finding.SourceUrl);
-                    var reference = new Button { Text = finding.SourceTitle };
-                    reference.Clicked += async (_, _) =>
+                    var fStack = new VerticalStackLayout { Spacing = 4 };
+                    fStack.Add(new Label { Text = finding.Ingredient, FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
+                    fStack.Add(new Label { Text = $"Etikette eşleşen: {finding.MatchedText}", FontSize = 12, TextColor = Color.FromArgb("#5E7168") });
+                    fStack.Add(new Label { Text = finding.Reason, FontSize = 13, TextColor = Color.FromArgb("#2C3B34") });
+                    if (Uri.TryCreate(finding.SourceUrl, UriKind.Absolute, out var uri))
                     {
-                        try { await Launcher.Default.OpenAsync(uri); }
-                        catch (Exception ex) when (ex is InvalidOperationException or FeatureNotSupportedException) { await DisplayAlertAsync("Kaynak", "Bağlantı açılamadı.", "Tamam"); }
-                    };
-                    body.Add(reference);
+                        var refBtn = new Button { Text = finding.SourceTitle + " ↗", BackgroundColor = Color.FromArgb("#EFF5F1"), TextColor = Color.FromArgb("#0F8A43"), FontSize = 12, CornerRadius = 10 };
+                        refBtn.Clicked += async (_, _) =>
+                        {
+                            try { await Launcher.Default.OpenAsync(uri); }
+                            catch (Exception ex) when (ex is InvalidOperationException or FeatureNotSupportedException) { await DisplayAlertAsync("Kaynak", "Bağlantı açılamadı.", "Tamam"); }
+                        };
+                        fStack.Add(refBtn);
+                    }
+                    findStack.Add(Card(fStack, "#F9FBFA"));
                 }
+                findStack.Add(new Label { Text = $"{evaluation.Profile} · {evaluation.RuleVersion}", FontSize = 11, TextColor = Color.FromArgb("#6B7B74") });
+                body.Add(Card(findStack));
             }
-            Text("Helal sertifikası", 20);
-            if (p.Certificate is { } certificate)
-            {
-                Text(certificate.Message);
-                if (certificate.Number.Length > 0)
-                {
-                    Text($"Kurum: {certificate.Issuer}\nBelge: {certificate.Number}\nÜretim yeri: {certificate.Factory}\nGeçerlilik: {certificate.ValidFrom:dd.MM.yyyy} — {certificate.ValidUntil:dd.MM.yyyy}\nKayıt kontrolü: {certificate.CheckedOn:dd.MM.yyyy}");
-                    var reference = new Button { Text = "Resmî belge kaydını aç" };
-                    reference.Clicked += async (_, _) =>
-                    {
-                        try { await Launcher.Default.OpenAsync(new Uri(certificate.VerificationUrl)); }
-                        catch (Exception ex) when (ex is InvalidOperationException or FeatureNotSupportedException) { await DisplayAlertAsync("Belge", "Bağlantı açılamadı.", "Tamam"); }
-                    };
-                    body.Add(reference);
-                }
-            }
+
+            // 6. Full Ingredients + E-Codes + Translation or OCR Fallback
+            var ingStack = new VerticalStackLayout { Spacing = 10 };
+            ingStack.Add(new Label { Text = "≡ " + Ui.T("productIngredientsAccordion"), FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
             if (string.IsNullOrWhiteSpace(p.Ingredients))
             {
-                Text("Ürün bulundu; kaynakta içindekiler metni yok. Ambalajdaki etiketi fotoğrafla okuyabilir veya metni elle girebilirsin.");
+                ingStack.Add(new Label { Text = "Ürün bulundu; kaynakta içindekiler metni yok. Ambalajdaki etiketi fotoğrafla okuyabilir veya metni elle girebilirsin.", FontSize = 13, TextColor = Color.FromArgb("#B5720C") });
+                body.Add(Card(ingStack));
                 ReadLabel();
             }
             else
             {
-                var translate=new Button { Text="İçindekilerin tamamını çevir" };
-                translate.Clicked+=async(_,_)=>await Navigation.PushAsync(new TranslationPage(p.Ingredients,p.IngredientsLanguage));
-                body.Add(translate);
+                ingStack.Add(new Border
+                {
+                    Padding = 12,
+                    BackgroundColor = Color.FromArgb("#F5F7F6"),
+                    Stroke = Color.FromArgb("#E5ECE8"),
+                    StrokeThickness = 1,
+                    StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                    Content = new Label { Text = p.Ingredients, FontSize = 13, TextColor = Color.FromArgb("#18241F") }
+                });
+                var mentioned = ECodeCatalog.ExtractMentionedCodes(p.Ingredients);
+                if (mentioned.Count > 0)
+                {
+                    var wrap = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+                    foreach (var ec in mentioned)
+                    {
+                        var (cBg, cFg) = ec.RiskLevel switch
+                        {
+                            ECodeCatalog.RiskRestricted => ("#FDECEC", "#B91C1C"),
+                            ECodeCatalog.RiskLow => ("#E8F7EE", "#0F8A43"),
+                            _ => ("#FDF6DF", "#B5720C")
+                        };
+                        var key = ec.Code;
+                        var chip = new Button { Text = $"{ec.Code} · {ec.Name}", BackgroundColor = Color.FromArgb(cBg), TextColor = Color.FromArgb(cFg), FontSize = 11, FontAttributes = FontAttributes.Bold, CornerRadius = 14, Padding = new Thickness(10, 5), Margin = new Thickness(0, 0, 6, 6) };
+                        chip.Clicked += async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage(key)));
+                        wrap.Add(chip);
+                    }
+                    ingStack.Add(wrap);
+                }
+                var translate = new Button { Text = "🌐 İçindekilerin tamamını çevir →", BackgroundColor = Color.FromArgb("#0EA84B"), TextColor = Colors.White, FontAttributes = FontAttributes.Bold, FontSize = 13, CornerRadius = 10 };
+                translate.Clicked += async (_, _) => await Navigation.PushAsync(new TranslationPage(p.Ingredients, p.IngredientsLanguage));
+                ingStack.Add(translate);
+                body.Add(Card(ingStack));
             }
-            Text("Özgün içindekiler", 20); Text(string.IsNullOrWhiteSpace(p.Ingredients) ? "Kaynakta içerik bulunmuyor." : p.Ingredients);
-            Text($"Kaynak alerjen etiketleri: {Join(p.Allergens)}\nKaynak eser miktar etiketleri: {Join(p.Traces)}\nBoş liste alerjen veya çapraz temas yokluğu anlamına gelmez.");
-            Text($"Dil: {p.IngredientsLanguage}\nSatış ülke etiketleri: {Join(p.Countries)}\nKategori etiketleri: {Join(p.Categories)}");
-            Text($"Kaynak etiketleri: {Join(p.Labels)}\nHelal etiketi, kontrol edilmiş sertifika anlamına gelmez.");
-            Text($"Kaynak güncellemesi: {p.SourceUpdatedUtc?.ToString("dd.MM.yyyy") ?? "Belirtilmedi"}\nVeri alınma tarihi: {p.FetchedAtUtc:dd.MM.yyyy}{(result.FromCache ? " (önbellekten)" : "")}\nİçerik değerlendirmesi ve sertifika bilgisi ayrı gösterilir.");
-            Text("Birden çok satış ülkesi, her ülkedeki formülün ayrı doğrulandığı anlamına gelmez.");
-            Text("Veri: Open Food Facts · ODbL. Ambalaj fotoğrafları: CC BY-SA.", 13);
+
+            // 7. Certificate Details & Source Metadata
+            var metaStack = new VerticalStackLayout { Spacing = 6 };
+            metaStack.Add(new Label { Text = "Kaynak ve Sertifika Ayrıntıları", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
+            if (p.Certificate is { Number.Length: > 0 } cert)
+            {
+                metaStack.Add(new Label { Text = $"Kurum: {cert.Issuer}\nBelge: {cert.Number}\nÜretim yeri: {cert.Factory}\nGeçerlilik: {cert.ValidFrom:dd.MM.yyyy} — {cert.ValidUntil:dd.MM.yyyy}\nKayıt kontrolü: {cert.CheckedOn:dd.MM.yyyy}", FontSize = 12, TextColor = Color.FromArgb("#2C3B34") });
+                var certBtn = new Button { Text = "Resmî belge kaydını aç ↗", BackgroundColor = Color.FromArgb("#E8F7EE"), TextColor = Color.FromArgb("#0F8A43"), FontSize = 12, CornerRadius = 10 };
+                certBtn.Clicked += async (_, _) =>
+                {
+                    try { await Launcher.Default.OpenAsync(new Uri(cert.VerificationUrl)); }
+                    catch (Exception ex) when (ex is InvalidOperationException or FeatureNotSupportedException) { await DisplayAlertAsync("Belge", "Bağlantı açılamadı.", "Tamam"); }
+                };
+                metaStack.Add(certBtn);
+            }
+            metaStack.Add(new Label { Text = $"Dil: {p.IngredientsLanguage} · Ülkeler: {Join(p.Countries)}\nKategoriler: {Join(p.Categories)}\nEtiketler: {Join(p.Labels)}", FontSize = 12, TextColor = Color.FromArgb("#6B7B74") });
+            metaStack.Add(new Label { Text = $"Kaynak güncellemesi: {p.SourceUpdatedUtc?.ToString("dd.MM.yyyy") ?? "Belirtilmedi"} · Alınma: {p.FetchedAtUtc:dd.MM.yyyy}", FontSize = 11, TextColor = Color.FromArgb("#7D8E86") });
             if (Uri.TryCreate(p.SourceUrl, UriKind.Absolute, out var source) && source.Scheme == "https" && source.Host == "world.openfoodfacts.org")
             {
-                var button = new Button { Text = "Open Food Facts kaynağını aç" };
-                button.Clicked += async (_, _) =>
+                var srcBtn = new Button { Text = "Open Food Facts kaynağını aç ↗", BackgroundColor = Color.FromArgb("#F2F6F4"), TextColor = Color.FromArgb("#18241F"), FontSize = 12, CornerRadius = 10 };
+                srcBtn.Clicked += async (_, _) =>
                 {
                     try { await Launcher.Default.OpenAsync(source); }
                     catch (Exception ex) when (ex is InvalidOperationException or FeatureNotSupportedException) { await DisplayAlertAsync("Kaynak", "Bağlantı açılamadı.", "Tamam"); }
                 };
-                body.Add(button);
+                metaStack.Add(srcBtn);
             }
+            body.Add(Card(metaStack));
+
+            // 8. Bottom Outline Correction Button
+            var correction = new Button
+            {
+                Text = "✎ Bilgi Düzelt veya Eksik Bildir",
+                BackgroundColor = Colors.White,
+                TextColor = Color.FromArgb("#3D4F47"),
+                BorderColor = Color.FromArgb("#D8E2DC"),
+                BorderWidth = 1,
+                CornerRadius = 14,
+                FontSize = 14,
+                FontAttributes = FontAttributes.Bold,
+                Padding = new Thickness(14, 12)
+            };
+            correction.Clicked += async (_, _) => await Navigation.PushAsync(new CorrectionPage("off", p.Barcode, p.Name, client));
+            body.Add(correction);
+
+            body.Add(new Label { Text = "Helal etiketi kontrol edilmiş sertifika değildir. Veri: Open Food Facts · ODbL.", FontSize = 11, TextColor = Color.FromArgb("#7D8E86"), HorizontalTextAlignment = TextAlignment.Center });
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-        { body.Clear(); Text("Sunucuya ulaşılamadı. Blazor/API projesinin çalıştığını kontrol edin."); ReadLabel(); Retry(); }
+        {
+            body.Clear();
+            body.Add(Card(new Label { Text = "⚠ Sunucuya ulaşılamadı. Blazor/API projesinin çalıştığını kontrol edin.", FontSize = 14, TextColor = Color.FromArgb("#B91C1C") }, "#FDECEC", "#F3BDBD", 1.2));
+            ReadLabel();
+            Retry();
+        }
         finally { loading = false; }
     }
+
     private void ReadLabel()
     {
-        var read = new Button { Text = "Etiket fotoğrafını oku veya içindekileri elle gir" };
+        var read = new Button { Text = "📷 Etiket fotoğrafını oku veya içindekileri elle gir", BackgroundColor = Color.FromArgb("#0EA84B"), TextColor = Colors.White, FontAttributes = FontAttributes.Bold, CornerRadius = 12, Padding = new Thickness(14, 12) };
         read.Clicked += async (_, _) => await Navigation.PushAsync(new OcrPage(0));
         body.Add(read);
-        Text("Fotoğraftan okuma ve elle giriş için devam edebilirsin. İçerik analizi ve çeviri için ilgili servislerin erişilebilir olması gerekir.", 13);
+        body.Add(new Label { Text = "Fotoğraftan okuma ve elle giriş için devam edebilirsin. İçerik analizi ve çeviri için ilgili servislerin erişilebilir olması gerekir.", FontSize = 12, TextColor = Color.FromArgb("#6B7B74") });
     }
-    private void Retry() { var retry = new Button { Text = "Tekrar dene" }; retry.Clicked += async (_, _) => await LoadAsync(); body.Add(retry); }
+
+    private void Retry()
+    {
+        var retry = new Button { Text = "Tekrar dene", BackgroundColor = Colors.White, TextColor = Color.FromArgb("#18241F"), BorderColor = Color.FromArgb("#DFE7E2"), BorderWidth = 1, CornerRadius = 12 };
+        retry.Clicked += async (_, _) => await LoadAsync();
+        body.Add(retry);
+    }
+
+    private static (string Bg, string Stroke, string Fg, string IconBg, string Symbol) AssessmentVisual(string assessment)
+    {
+        var text = (assessment ?? "").ToLowerInvariant();
+        if (text.Contains("uygun değil") || text.Contains("kısıtlı") || text.Contains("haram"))
+            return ("#FDECEC", "#F3BDBD", "#B91C1C", "#D93838", "⛔");
+        if (text.Contains("risk bulunmadı") || text == "uygun")
+            return ("#E8F7EE", "#B7DFC7", "#0F8A43", "#0EA84B", "✓");
+        return ("#FDF6DF", "#EAD89B", "#B5720C", "#E09124", "!");
+    }
+
     private static string Join(string[] tags) => tags.Length == 0 ? "Belirtilmedi" : string.Join(", ", tags.Select(t => t.Contains(':') ? t[(t.IndexOf(':') + 1)..] : t));
+
     private sealed class Result
     {
         public Product? Product { get; set; }
@@ -158,8 +346,8 @@ public sealed class OffProductPage : ContentPage
         public string Brand { get; set; } = "";
         public string Ingredients { get; set; } = "";
         public string IngredientsLanguage { get; set; } = "";
-        public string[] Allergens {get;set;}=[];
-        public string[] Traces {get;set;}=[];
+        public string[] Allergens { get; set; } = [];
+        public string[] Traces { get; set; } = [];
         public string[] Countries { get; set; } = [];
         public string[] Categories { get; set; } = [];
         public string[] Labels { get; set; } = [];

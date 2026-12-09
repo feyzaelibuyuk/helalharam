@@ -3,77 +3,139 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:helalharam"
              x:Class="helalharam.MainPage"
-             BackgroundColor="#F8F8F4"
-             Title="helalmi?">
+             BackgroundColor="#F7F9F8"
+             Title="Helal Rehber">
     <Grid RowDefinitions="Auto,*">
-        <Grid Padding="22,14" ColumnDefinitions="*,Auto" BackgroundColor="#F8F8F4">
+        <!-- Top Brand Header (matches Helal Rehber mockup) -->
+        <Grid Padding="18,14,18,10" ColumnDefinitions="*,Auto" BackgroundColor="#F7F9F8">
             <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" BackgroundColor="#1E4B3D" StrokeShape="RoundRectangle 11">
-                    <Label Text="H" TextColor="White" FontSize="18" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" BackgroundColor="Transparent" StrokeShape="RoundRectangle 12">
+                    <Image Source="app_logo.png" WidthRequest="40" HeightRequest="40" Aspect="AspectFill" />
                 </Border>
-                <Label Text="helalmi?" TextColor="#20312C" FontSize="21" FontAttributes="Bold" VerticalTextAlignment="Center" />
+                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                    <Label Text="Helal Rehber" TextColor="#18241F" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{local:Tr homeQuickLookup}" TextColor="#6B7B74" FontSize="12" />
+                </VerticalStackLayout>
             </HorizontalStackLayout>
-            <Border Grid.Column="1" Padding="10,6" Stroke="#CFDDD3" StrokeThickness="1" BackgroundColor="#F0F5EF" StrokeShape="RoundRectangle 15" VerticalOptions="Center">
-                <Label Text="BETA · DEMO" FontSize="9" TextColor="#557667" FontAttributes="Bold" />
-            </Border>
+            <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                <Button Text="🔔" FontSize="15" WidthRequest="38" HeightRequest="38" CornerRadius="19" Padding="0" BackgroundColor="#EFF3F1" TextColor="#18241F" Clicked="OnNotificationsClicked" />
+                <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" BackgroundColor="#DFF4E7" StrokeShape="RoundRectangle 19">
+                    <Label x:Name="LangBadge" Text="TR" FontSize="12" FontAttributes="Bold" TextColor="#0D7D3B" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                </Border>
+            </HorizontalStackLayout>
         </Grid>
 
         <CollectionView x:Name="ResultsList" Grid.Row="1" SelectionMode="None" ItemsUpdatingScrollMode="KeepScrollOffset">
             <CollectionView.Header>
-            <VerticalStackLayout Padding="22,24,22,30" Spacing="18">
-                <Label Text="{local:Tr eyebrow}" FontSize="10" CharacterSpacing="1.4" TextColor="#71867B" FontAttributes="Bold" />
-                <Label Text="Ne yediğini&#10;bilerek seç." FontSize="38" LineHeight="1.05" TextColor="#1D342C" FontAttributes="Bold" />
-                <Label Text="Ürün içeriğini incele, restoran yemekleri hakkında sorulacakları öğren." FontSize="14" TextColor="#68766F" LineHeight="1.5" />
+                <VerticalStackLayout Padding="18,6,18,14" Spacing="14">
+                    <!-- Search Bar -->
+                    <Border Padding="12,4" BackgroundColor="White" Stroke="#E5ECE8" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Label Text="🔍" FontSize="15" VerticalTextAlignment="Center" TextColor="#7D8E86" />
+                            <Entry x:Name="SearchEntry" Grid.Column="1" Placeholder="{local:Tr searchPlaceholder}" TextColor="#18241F" PlaceholderColor="#94A39C" ClearButtonVisibility="WhileEditing" Completed="OnSearchCompleted" />
+                            <Button Grid.Column="2" Text="{local:Tr search}" BackgroundColor="#0EA84B" TextColor="White" CornerRadius="10" FontSize="13" FontAttributes="Bold" Padding="14,0" HeightRequest="38" Clicked="OnSearchClicked" />
+                        </Grid>
+                    </Border>
 
-                <Border Padding="12,4" BackgroundColor="White" Stroke="#DFE3DC" StrokeThickness="1" StrokeShape="RoundRectangle 10">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Entry x:Name="SearchEntry" Placeholder="{local:Tr searchPlaceholder}" TextColor="#273C34" PlaceholderColor="#A2AAA4" ClearButtonVisibility="WhileEditing" Completed="OnSearchCompleted" />
-                        <Button Grid.Column="1" Text="Ara  →" BackgroundColor="#245342" TextColor="White" CornerRadius="7" Padding="16,0" Clicked="OnSearchClicked" />
+                    <!-- 3 Pastel Quick Action Tiles (Barkod Tara · Etiket Oku · Menü Okut) -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                        <Border Padding="10,14" BackgroundColor="#E8F6EC" Stroke="#C8E9D3" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnScanBarcodeClicked" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="║█║" FontSize="20" FontAttributes="Bold" TextColor="#0E8F43" HorizontalTextAlignment="Center" />
+                                <Label Text="{local:Tr homeTileBarcode}" FontSize="12" FontAttributes="Bold" TextColor="#0E8F43" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" Padding="10,14" BackgroundColor="#EAF2FD" Stroke="#CBE0FA" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOcrClicked" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="📷" FontSize="20" TextColor="#1D5ED6" HorizontalTextAlignment="Center" />
+                                <Label Text="{local:Tr homeTileLabel}" FontSize="12" FontAttributes="Bold" TextColor="#1D5ED6" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="2" Padding="10,14" BackgroundColor="#FDF5E6" Stroke="#F5DFB5" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnMenuOcrClicked" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="📖" FontSize="20" TextColor="#B86B11" HorizontalTextAlignment="Center" />
+                                <Label Text="{local:Tr homeTileMenu}" FontSize="12" FontAttributes="Bold" TextColor="#B86B11" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
                     </Grid>
-                </Border>
 
-                <Label Text="{local:Tr sourceBarcode}" FontAttributes="Bold" TextColor="#245342" />
-                <Entry x:Name="OffBarcodeEntry" Placeholder="{local:Tr barcodeHint}" Keyboard="Numeric" MaxLength="14" />
-                <Button Text="{local:Tr scanBarcode}" Clicked="OnScanBarcodeClicked" BackgroundColor="#245342" TextColor="White" />
-                <Button Text="{local:Tr readLabel}" Clicked="OnOcrClicked" BackgroundColor="#245342" TextColor="White" />
-                <Button Text="{local:Tr fetchProduct}" Clicked="OnOffBarcodeClicked" BackgroundColor="#245342" TextColor="White" />
-                <Label Text="{local:Tr catalogInfo}" FontSize="11" TextColor="#79847D" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                    <Button x:Name="ProductsButton" Text="{local:Tr packaged}" BackgroundColor="#245342" TextColor="White" CornerRadius="8" FontSize="12" Clicked="OnProductsClicked" />
-                    <Button x:Name="RestaurantsButton" Grid.Column="1" Text="{local:Tr restaurantDishes}" BackgroundColor="#EEEFEB" TextColor="#6F7D74" CornerRadius="8" FontSize="12" Clicked="OnRestaurantsClicked" />
-                </Grid>
-                <Entry x:Name="CountryEntry" Placeholder="{local:Tr countryMobile}" MaxLength="2" Completed="OnSearchCompleted" />
-                <Entry x:Name="CityEntry" IsVisible="False" Placeholder="{local:Tr cityMobile}" MaxLength="80" Completed="OnSearchCompleted" />
-                <Label x:Name="ResultCount" Text="Kaynak durumuyla gösterilen örnek kayıtlar" FontSize="11" TextColor="#8A948D" />
+                    <!-- Quick Barcode Lookup & Offline E-Code Glossary Card -->
+                    <Border Padding="12" BackgroundColor="White" Stroke="#E5ECE8" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Entry x:Name="OffBarcodeEntry" Placeholder="{local:Tr barcodeHint}" Keyboard="Numeric" MaxLength="14" TextColor="#18241F" PlaceholderColor="#94A39C" />
+                                <Button Grid.Column="1" Text="{local:Tr barcodeQueryShort}" Clicked="OnOffBarcodeClicked" BackgroundColor="#0EA84B" TextColor="White" CornerRadius="10" FontSize="13" FontAttributes="Bold" Padding="16,0" HeightRequest="40" />
+                            </Grid>
+                            <Button Text="📖 E-Kod Sözlüğü (E120, E471, E441…)" Clicked="OnECodesClicked" BackgroundColor="#F0F7F3" TextColor="#0F8A43" FontSize="12" FontAttributes="Bold" CornerRadius="10" HeightRequest="36" Padding="12,0" />
+                        </VerticalStackLayout>
+                    </Border>
 
-            </VerticalStackLayout>
+                    <!-- Category Filter Pills -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button x:Name="ProductsButton" Text="{local:Tr packaged}" BackgroundColor="#0EA84B" TextColor="White" CornerRadius="18" FontSize="12" FontAttributes="Bold" HeightRequest="38" Clicked="OnProductsClicked" />
+                        <Button x:Name="RestaurantsButton" Grid.Column="1" Text="{local:Tr restaurantDishes}" BackgroundColor="White" TextColor="#4B5C54" BorderColor="#DFE7E2" BorderWidth="1" CornerRadius="18" FontSize="12" FontAttributes="Bold" HeightRequest="38" Clicked="OnRestaurantsClicked" />
+                    </Grid>
+
+                    <Border Padding="10,2" BackgroundColor="White" Stroke="#E5ECE8" StrokeThickness="1" StrokeShape="RoundRectangle 12">
+                        <Grid>
+                            <Entry x:Name="CountryEntry" Placeholder="{local:Tr countryMobile}" MaxLength="2" Completed="OnSearchCompleted" TextColor="#18241F" PlaceholderColor="#94A39C" FontSize="13" />
+                            <Entry x:Name="CityEntry" IsVisible="False" Placeholder="{local:Tr cityMobile}" MaxLength="80" Completed="OnSearchCompleted" TextColor="#18241F" PlaceholderColor="#94A39C" FontSize="13" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Section Header -->
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{local:Tr homeRecentDemoHeader}" FontSize="12" FontAttributes="Bold" TextColor="#5E7168" VerticalTextAlignment="Center" />
+                        <Label x:Name="ResultCount" Grid.Column="1" Text="" FontSize="12" FontAttributes="Bold" TextColor="#0F8A43" VerticalTextAlignment="Center" />
+                    </Grid>
+                </VerticalStackLayout>
             </CollectionView.Header>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Margin="22,0,22,12" Padding="16" BackgroundColor="White" Stroke="#E7E9E3" StrokeThickness="1" StrokeShape="RoundRectangle 11">
-                                <VerticalStackLayout Spacing="9">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Label Text="{Binding Status}" TextColor="#9B6C37" BackgroundColor="#FBF2E5" Padding="8,5" FontSize="10" HorizontalOptions="Start" />
-                                        <Label Grid.Column="1" Text="{Binding Subtitle}" TextColor="#98A19B" FontSize="10" VerticalTextAlignment="Center" HorizontalTextAlignment="End" />
-                                    </Grid>
-                                    <Label Text="{Binding Title}" TextColor="#2D4037" FontSize="16" FontAttributes="Bold" />
-                                    <Label Text="{Binding Details}" TextColor="#79847D" FontSize="12" LineHeight="1.4" />
-                                    <Label Text="{Binding Note}" TextColor="#7A6952" FontSize="11" LineHeight="1.35" />
-                                    <Label Text="{Binding Source}" TextColor="#89948C" FontSize="10" LineBreakMode="WordWrap" />
-                                    <Button Text="{local:Tr dishDetailButton}" IsVisible="{Binding IsRestaurant}" Clicked="OnDishDetailsClicked" BackgroundColor="#245342" TextColor="White" />
-                                    <Button Text="{local:Tr detailButton}" IsVisible="{Binding IsProduct}" Clicked="OnDetailsClicked" BackgroundColor="#245342" TextColor="White" />
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="18,0,18,10" Padding="14" BackgroundColor="White" Stroke="#E5ECE8" StrokeThickness="1" StrokeShape="RoundRectangle 16">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="12">
+                                <Border WidthRequest="46" HeightRequest="46" StrokeThickness="0" BackgroundColor="{Binding IconBg}" StrokeShape="RoundRectangle 13" VerticalOptions="Start">
+                                    <Label Text="{Binding IconText}" FontSize="20" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding Title}" TextColor="#18241F" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding Subtitle}" TextColor="#6B7B74" FontSize="12" LineBreakMode="TailTruncation" />
+                                    <Border Padding="8,4" BackgroundColor="{Binding BadgeBg}" StrokeThickness="0" StrokeShape="RoundRectangle 10" HorizontalOptions="Start" Margin="0,2,0,0">
+                                        <Label Text="{Binding StatusBadge}" TextColor="{Binding BadgeFg}" FontSize="11" FontAttributes="Bold" />
+                                    </Border>
                                 </VerticalStackLayout>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
+                                <Label Grid.Column="2" Text="›" FontSize="22" TextColor="#98A69F" VerticalTextAlignment="Center" />
+                            </Grid>
+
+                            <Label Text="{Binding Details}" TextColor="#5E7168" FontSize="12" LineHeight="1.35" MaxLines="2" LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Source}" TextColor="#89948C" FontSize="10" LineBreakMode="WordWrap" />
+
+                            <Button Text="{local:Tr dishDetailButton}" IsVisible="{Binding IsRestaurant}" Clicked="OnDishDetailsClicked" BackgroundColor="#E8F7EE" TextColor="#0F8A43" FontAttributes="Bold" FontSize="12" CornerRadius="10" HeightRequest="38" />
+                            <Button Text="{local:Tr detailButton}" IsVisible="{Binding IsProduct}" Clicked="OnDetailsClicked" BackgroundColor="#E8F7EE" TextColor="#0F8A43" FontAttributes="Bold" FontSize="12" CornerRadius="10" HeightRequest="38" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
             <CollectionView.Footer>
-                <VerticalStackLayout Padding="22,0,22,30" Spacing="12">
-
-
-                <Border Padding="14" BackgroundColor="#FBF7EE" Stroke="#EBDFCB" StrokeThickness="1" StrokeShape="RoundRectangle 9">
-                    <Label Text="Bilgi notu — Uygulama kesin dini hüküm veya sertifika vermez. Örnek kayıtlar gösterim amaçlıdır; gerçek ürün/işletme bilgisi olarak kullanılmamalıdır." FontSize="11" TextColor="#927950" LineHeight="1.4" />
-                </Border>
-                <Label x:Name="ConnectionStatus" Text="" FontSize="10" TextColor="#9A6C36" />
+                <VerticalStackLayout Padding="18,4,18,28" Spacing="10">
+                    <Border Padding="14" BackgroundColor="#FDF6DF" Stroke="#EAD89B" StrokeThickness="1" StrokeShape="RoundRectangle 14">
+                        <Label Text="ⓘ Bilgi notu — Uygulama kesin dini hüküm veya sertifika vermez. Örnek kayıtlar gösterim amaçlıdır; gerçek ürün/işletme bilgisi olarak kullanılmamalıdır." FontSize="11" TextColor="#7A5A17" LineHeight="1.4" />
+                    </Border>
+                    <Label x:Name="ConnectionStatus" Text="" FontSize="11" TextColor="#B5720C" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
             </CollectionView.Footer>
         </CollectionView>

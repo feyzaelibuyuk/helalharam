@@ -11,6 +11,8 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+        FlowDirection = Ui.Direction;
+        LangBadge.Text = Ui.Language.ToUpperInvariant();
 #if ANDROID
         _httpClient = new HttpClient { BaseAddress = new Uri("http://10.0.2.2:5088/") };
 #else
@@ -21,6 +23,7 @@ public partial class MainPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        LangBadge.Text = Ui.Language.ToUpperInvariant();
         if (!_hasLoaded)
         {
             _hasLoaded = true;
@@ -33,21 +36,31 @@ public partial class MainPage : ContentPage
 
     private async void OnProductsClicked(object? sender, EventArgs e)
     {
-        _showRestaurants = false; CountryEntry.IsVisible = true; CityEntry.IsVisible = false;
-        ProductsButton.BackgroundColor = Color.FromArgb("#245342");
+        _showRestaurants = false;
+        CountryEntry.IsVisible = true;
+        CityEntry.IsVisible = false;
+        ProductsButton.BackgroundColor = Color.FromArgb("#0EA84B");
         ProductsButton.TextColor = Colors.White;
-        RestaurantsButton.BackgroundColor = Color.FromArgb("#EEEFEB");
-        RestaurantsButton.TextColor = Color.FromArgb("#6F7D74");
+        ProductsButton.BorderWidth = 0;
+        RestaurantsButton.BackgroundColor = Colors.White;
+        RestaurantsButton.TextColor = Color.FromArgb("#4B5C54");
+        RestaurantsButton.BorderColor = Color.FromArgb("#DFE7E2");
+        RestaurantsButton.BorderWidth = 1;
         await LoadResultsAsync();
     }
 
     private async void OnRestaurantsClicked(object? sender, EventArgs e)
     {
-        _showRestaurants = true; CountryEntry.IsVisible = false; CityEntry.IsVisible = true;
-        RestaurantsButton.BackgroundColor = Color.FromArgb("#245342");
+        _showRestaurants = true;
+        CountryEntry.IsVisible = false;
+        CityEntry.IsVisible = true;
+        RestaurantsButton.BackgroundColor = Color.FromArgb("#0EA84B");
         RestaurantsButton.TextColor = Colors.White;
-        ProductsButton.BackgroundColor = Color.FromArgb("#EEEFEB");
-        ProductsButton.TextColor = Color.FromArgb("#6F7D74");
+        RestaurantsButton.BorderWidth = 0;
+        ProductsButton.BackgroundColor = Colors.White;
+        ProductsButton.TextColor = Color.FromArgb("#4B5C54");
+        ProductsButton.BorderColor = Color.FromArgb("#DFE7E2");
+        ProductsButton.BorderWidth = 1;
         await LoadResultsAsync();
     }
 
@@ -69,16 +82,40 @@ public partial class MainPage : ContentPage
             if (_showRestaurants)
             {
                 var records = await _httpClient.GetFromJsonAsync<List<RestaurantDto>>($"api/restaurants?q={query}&city={Uri.EscapeDataString(CityEntry.Text?.Trim() ?? "")}") ?? [];
-                ResultsList.ItemsSource = records.Select(r => new CatalogCard(r.Dish, r.Name, r.PossibleIngredients,
-                    $"Sorulabilecekler: {r.Questions}", $"{(r.IsDemo ? "DEMO · Kurgu işletme" : "Kaynak bilgisi doğrulanmalı")} · {r.City} · {r.Branch}\nBilgi kaynağı: {r.InformationSource}", Ui.T("askBusiness"), RestaurantId: r.Id)).ToList();
-                ResultCount.Text = $"{records.Count} yemek kaydı · İşletme bilgileri kaynağıyla gösterilir";
+                ResultsList.ItemsSource = records.Select(r => new CatalogCard(
+                    r.Dish,
+                    $"{r.Name} • {r.City}",
+                    r.PossibleIngredients,
+                    $"Sorulabilecekler: {r.Questions}",
+                    $"{(r.IsDemo ? "DEMO · Kurgu işletme" : "Kaynak bilgisi doğrulanmalı")} · {r.Branch} · {r.InformationSource}",
+                    "⚠ " + Ui.T("askBusiness"),
+                    "#FDF6DF",
+                    "#B5720C",
+                    "#FDF5E6",
+                    "🍽",
+                    RestaurantId: r.Id)).ToList();
+                ResultCount.Text = Ui.F("homeViewAll", records.Count);
             }
             else
             {
                 var records = await _httpClient.GetFromJsonAsync<List<ProductDto>>($"api/products?q={query}&country={Uri.EscapeDataString(CountryEntry.Text?.Trim() ?? "")}") ?? [];
-                ResultsList.ItemsSource = records.Select(p => new CatalogCard(p.Name, p.Brand, p.Ingredients,
-                    p.Note, $"Bilgi kaynağı: {p.Source}", p.Assessment, p.Id)).ToList();
-                ResultCount.Text = records.Count == 0 ? "Ürün bulunamadı. Ülke filtresini kontrol edin veya içindekiler metnini Menü ekranına girin. Kamera barkod taraması kullanılabilir; etiket fotoğrafını OCR ile okuyabilirsiniz." : $"{records.Count} ürün kaydı · Detay ve alternatifleri inceleyebilirsiniz";
+                ResultsList.ItemsSource = records.Select(p =>
+                {
+                    var (badgeBg, badgeFg, symbol) = BadgeStyle(p.Assessment);
+                    return new CatalogCard(
+                        p.Name,
+                        $"{p.Brand} • {p.Barcode}",
+                        p.Ingredients,
+                        p.Note,
+                        $"Kaynak: {p.Source}",
+                        $"{symbol} {p.Assessment}",
+                        badgeBg,
+                        badgeFg,
+                        "#EEF3F0",
+                        "📦",
+                        ProductId: p.Id);
+                }).ToList();
+                ResultCount.Text = Ui.F("homeViewAll", records.Count);
             }
             ConnectionStatus.Text = "";
         }
@@ -94,11 +131,30 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private static (string Bg, string Fg, string Symbol) BadgeStyle(string assessment)
+    {
+        var text = (assessment ?? "").ToLowerInvariant();
+        if (text.Contains("uygun değil") || text.Contains("kısıtlı") || text.Contains("haram"))
+            return ("#FDECEC", "#B91C1C", "⛔");
+        if (text.Contains("risk bulunmadı") || text == "uygun")
+            return ("#E8F7EE", "#0F8A43", "✓");
+        return ("#FDF6DF", "#B5720C", "⚠");
+    }
+
     private async void OnOcrClicked(object? sender, EventArgs e) =>
-        await Navigation.PushModalAsync(new NavigationPage(new OcrPage()));
+        await Navigation.PushModalAsync(new NavigationPage(new OcrPage(0)));
+
+    private async void OnMenuOcrClicked(object? sender, EventArgs e) =>
+        await Navigation.PushModalAsync(new NavigationPage(new OcrPage(1)));
 
     private async void OnScanBarcodeClicked(object? sender, EventArgs e) =>
         await Navigation.PushModalAsync(new NavigationPage(new BarcodeScannerPage(_httpClient)));
+
+    private async void OnECodesClicked(object? sender, EventArgs e) =>
+        await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage()));
+
+    private async void OnNotificationsClicked(object? sender, EventArgs e) =>
+        await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true)));
 
     private async void OnOffBarcodeClicked(object? sender, EventArgs e)
     {
@@ -116,23 +172,43 @@ public partial class MainPage : ContentPage
         if (sender is Button { BindingContext: CatalogCard card } && card.RestaurantId > 0)
             await Navigation.PushModalAsync(new NavigationPage(new DishDetailsPage(card.RestaurantId, _httpClient)));
     }
+
     private async void OnDetailsClicked(object? sender, EventArgs e)
     {
         if (sender is Button { BindingContext: CatalogCard card } && card.ProductId > 0)
             await Navigation.PushModalAsync(new NavigationPage(new ProductDetailsPage(card.ProductId, _httpClient)));
     }
-    private sealed record CatalogCard(string Title, string Subtitle, string Details, string Note, string Source, string Status, int ProductId = 0, int RestaurantId = 0)
-    { public bool IsProduct => ProductId > 0; public bool IsRestaurant => RestaurantId > 0; }
+
+    private sealed record CatalogCard(
+        string Title,
+        string Subtitle,
+        string Details,
+        string Note,
+        string Source,
+        string StatusBadge,
+        string BadgeBg,
+        string BadgeFg,
+        string IconBg,
+        string IconText,
+        int ProductId = 0,
+        int RestaurantId = 0)
+    {
+        public bool IsProduct => ProductId > 0;
+        public bool IsRestaurant => RestaurantId > 0;
+    }
+
     private sealed class ProductDto
     {
         public int Id { get; set; }
         public string Name { get; set; } = "";
         public string Brand { get; set; } = "";
+        public string Barcode { get; set; } = "";
         public string Ingredients { get; set; } = "";
         public string Assessment { get; set; } = "Bilgi bekleniyor";
         public string Note { get; set; } = "";
         public string Source { get; set; } = "";
     }
+
     private sealed class RestaurantDto
     {
         public int Id { get; set; }

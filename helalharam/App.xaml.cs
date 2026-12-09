@@ -1,5 +1,3 @@
-using Microsoft.Extensions.DependencyInjection;
-
 namespace helalharam
 {
     public partial class App : Application
@@ -11,8 +9,16 @@ namespace helalharam
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new HomePage());
+            var window = new Window();
+            if (Preferences.Default.Get(OnboardingDisclaimerPage.AcceptedKey, false))
+            {
+                window.Page = new HomePage();
+            }
+            else
+            {
+                window.Page = new OnboardingDisclaimerPage(() => window.Page = new HomePage());
+            }
+            return window;
         }
     }
 }
-
