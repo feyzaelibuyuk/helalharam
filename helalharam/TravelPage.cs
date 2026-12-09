@@ -4,11 +4,7 @@ namespace helalharam;
 // Shared responsive C# web screen inside MAUI; location permission remains native.
 public sealed class TravelPage : ContentPage
 {
-#if ANDROID
-    private const string BaseUrl="http://10.0.2.2:5088/";
-#else
-    private const string BaseUrl="http://localhost:5088/";
-#endif
+    private static string BaseUrl => ApiConfig.BaseUrl;
     private readonly WebView web=new();
     private readonly Label status=new();
     private CancellationTokenSource lifetime=new();

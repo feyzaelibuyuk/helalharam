@@ -21,14 +21,7 @@ public sealed class OcrPage : ContentPage
     private readonly Label step1Label = new() { Text = Ui.T("ocrStep1"), FontSize = 12, FontAttributes = FontAttributes.Bold };
     private readonly Label step2Label = new() { Text = Ui.T("ocrStep2"), FontSize = 12 };
     private readonly Label step3Label = new() { Text = Ui.T("ocrStep3"), FontSize = 12 };
-    private readonly HttpClient client = new()
-    {
-#if ANDROID
-        BaseAddress = new Uri("http://10.0.2.2:5088/")
-#else
-        BaseAddress = new Uri("http://localhost:5088/")
-#endif
-    };
+    private readonly HttpClient client = ApiConfig.CreateClient();
     private CancellationTokenSource lifetime = new();
     private bool busy;
     private bool visible;

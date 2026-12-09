@@ -14,13 +14,7 @@ public sealed class FeedbackPage : ContentPage
         Client = "other",
 #endif
         Version = AppInfo.Current.VersionString + " (" + AppInfo.Current.BuildString + ")" };
-    private readonly HttpClient client = new() { Timeout = TimeSpan.FromSeconds(20),
-#if ANDROID
-        BaseAddress = new Uri("http://10.0.2.2:5088/")
-#else
-        BaseAddress = new Uri("http://localhost:5088/")
-#endif
-    };
+    private readonly HttpClient client = ApiConfig.CreateClient(TimeSpan.FromSeconds(20));
     private bool attempted, busy, sent;
     public FeedbackPage()
     {

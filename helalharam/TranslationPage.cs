@@ -3,13 +3,7 @@ using HelalRehber.Shared;
 namespace helalharam;
 public sealed class TranslationPage : ContentPage
 {
-    private readonly HttpClient client=new() { Timeout=TimeSpan.FromSeconds(300),
-#if ANDROID
-        BaseAddress=new Uri("http://10.0.2.2:5088/")
-#else
-        BaseAddress=new Uri("http://localhost:5088/")
-#endif
-    };
+    private readonly HttpClient client=ApiConfig.CreateClient(TimeSpan.FromSeconds(300));
     private readonly Editor text=new() { HeightRequest=220, Placeholder=Ui.T("translationTextPlaceholder") };
     private readonly Picker source=new() { Title=Ui.T("translationSource") };
     private readonly Picker target=new() { Title=Ui.T("translationTarget") };

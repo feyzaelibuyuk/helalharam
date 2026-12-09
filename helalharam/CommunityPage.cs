@@ -2,11 +2,7 @@ namespace helalharam;
 // The moderated community UI is shared through a WebView; the existing device-only draft remains separate.
 public sealed class CommunityPage:ContentPage
 {
-#if ANDROID
-    private const string BaseUrl="http://10.0.2.2:5088/";
-#else
-    private const string BaseUrl="http://localhost:5088/";
-#endif
+    private static string BaseUrl => ApiConfig.BaseUrl;
     public CommunityPage(bool notifications = false)
     {
         Title=notifications ? Ui.T("communityNotificationsTitle") : Ui.T("communityTitle"); FlowDirection=Ui.Direction; var web=new WebView();var status=new Label();

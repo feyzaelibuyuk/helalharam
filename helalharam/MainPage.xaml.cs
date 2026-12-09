@@ -4,20 +4,25 @@ namespace helalharam;
 
 public partial class MainPage : ContentPage
 {
-    private readonly HttpClient _httpClient;
+    private HttpClient _httpClient = ApiConfig.CreateClient();
     private bool _showRestaurants;
     private bool _hasLoaded;
+
+    private HttpClient Client
+    {
+        get
+        {
+            if (_httpClient.BaseAddress != ApiConfig.BaseUri)
+                _httpClient = ApiConfig.CreateClient();
+            return _httpClient;
+        }
+    }
 
     public MainPage()
     {
         InitializeComponent();
         FlowDirection = Ui.Direction;
         LangBadge.Text = Ui.Language.ToUpperInvariant();
-#if ANDROID
-        _httpClient = new HttpClient { BaseAddress = new Uri("http://10.0.2.2:5088/") };
-#else
-        _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5088/") };
-#endif
     }
 
     protected override async void OnAppearing()
@@ -81,7 +86,7 @@ public partial class MainPage : ContentPage
         {
             if (_showRestaurants)
             {
-                var records = await _httpClient.GetFromJsonAsync<List<RestaurantDto>>($"api/restaurants?q={query}&city={Uri.EscapeDataString(CityEntry.Text?.Trim() ?? "")}") ?? [];
+                var records = await Client.GetFromJsonAsync<List<RestaurantDto>>($"api/restaurants?q={query}&city={Uri.EscapeDataString(CityEntry.Text?.Trim() ?? "")}") ?? [];
                 ResultsList.ItemsSource = records.Select(r => new CatalogCard(
                     r.Dish,
                     $"{r.Name} • {r.City}",
@@ -98,7 +103,7 @@ public partial class MainPage : ContentPage
             }
             else
             {
-                var records = await _httpClient.GetFromJsonAsync<List<ProductDto>>($"api/products?q={query}&country={Uri.EscapeDataString(CountryEntry.Text?.Trim() ?? "")}") ?? [];
+                var records = await Client.GetFromJsonAsync<List<ProductDto>>($"api/products?q={query}&country={Uri.EscapeDataString(CountryEntry.Text?.Trim() ?? "")}") ?? [];
                 ResultsList.ItemsSource = records.Select(p =>
                 {
                     var (badgeBg, badgeFg, symbol) = BadgeStyle(p.Assessment);
@@ -148,7 +153,7 @@ public partial class MainPage : ContentPage
         await Navigation.PushModalAsync(new NavigationPage(new OcrPage(1)));
 
     private async void OnScanBarcodeClicked(object? sender, EventArgs e) =>
-        await Navigation.PushModalAsync(new NavigationPage(new BarcodeScannerPage(_httpClient)));
+        await Navigation.PushModalAsync(new NavigationPage(new BarcodeScannerPage(Client)));
 
     private async void OnECodesClicked(object? sender, EventArgs e) =>
         await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage()));
@@ -164,19 +169,19 @@ public partial class MainPage : ContentPage
             await DisplayAlertAsync(Ui.T("barcode"), Ui.T("barcodeInvalid"), Ui.T("ok"));
             return;
         }
-        await Navigation.PushModalAsync(new NavigationPage(new OffProductPage(code, _httpClient)));
+        await Navigation.PushModalAsync(new NavigationPage(new OffProductPage(code, Client)));
     }
 
     private async void OnDishDetailsClicked(object? sender, EventArgs e)
     {
         if (sender is Button { BindingContext: CatalogCard card } && card.RestaurantId > 0)
-            await Navigation.PushModalAsync(new NavigationPage(new DishDetailsPage(card.RestaurantId, _httpClient)));
+            await Navigation.PushModalAsync(new NavigationPage(new DishDetailsPage(card.RestaurantId, Client)));
     }
 
     private async void OnDetailsClicked(object? sender, EventArgs e)
     {
         if (sender is Button { BindingContext: CatalogCard card } && card.ProductId > 0)
-            await Navigation.PushModalAsync(new NavigationPage(new ProductDetailsPage(card.ProductId, _httpClient)));
+            await Navigation.PushModalAsync(new NavigationPage(new ProductDetailsPage(card.ProductId, Client)));
     }
 
     private sealed record CatalogCard(

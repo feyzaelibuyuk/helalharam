@@ -107,14 +107,8 @@ internal static class DeviceFavorites
 public sealed class FavoritesPage : ContentPage
 {
     private readonly VerticalStackLayout body = new() { Padding = new Thickness(20, 18, 20, 28), Spacing = 14 };
-    private readonly HttpClient client = new()
-    {
-#if ANDROID
-        BaseAddress = new Uri("http://10.0.2.2:5088/")
-#else
-        BaseAddress = new Uri("http://localhost:5088/")
-#endif
-    };
+    private HttpClient client = ApiConfig.CreateClient();
+    private HttpClient Client => client.BaseAddress == ApiConfig.BaseUri ? client : (client = ApiConfig.CreateClient());
     private string activeFilter = "";
 
     public FavoritesPage()
@@ -362,7 +356,7 @@ public sealed class FavoritesPage : ContentPage
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) => await Navigation.PushModalAsync(new NavigationPage(
-            item.Kind == "off" ? new OffProductPage(item.Id, client) : new ProductDetailsPage(int.Parse(item.Id), client)));
+            item.Kind == "off" ? new OffProductPage(item.Id, Client) : new ProductDetailsPage(int.Parse(item.Id), Client)));
         info.GestureRecognizers.Add(tap);
 
         return card;

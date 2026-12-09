@@ -1003,6 +1003,9 @@ public static class UiCatalog
         ["profileCustomAvoidRow"] = ["Özel Kaçınılanlar", "Custom Avoid List", "المكونات المستبعدة"],
         ["profileNoneSelected"] = ["Seçilmedi — Dokunup ayarlayın", "None — Tap to configure", "غير محدد — اضغط للضبط"],
         ["profileLangSettingsCard"] = ["DİL VE ÇEVİRİ AYARLARI", "LANGUAGE & TRANSLATION", "إعدادات اللغة والترجمة"],
+        ["savePreferences"] = ["Tercihleri kaydet", "Save preferences", "حفظ التفضيلات"],
+        ["connectionModeHeading"] = ["Cihaz Bağlantı Modu", "Device Connection Mode", "وضع اتصال الجهاز"],
+        ["connectionUsbHint"] = ["Gerçek Android tablet/telefonla USB üzerinden canlı sunum yapmak için tableti USB ile bağlayın, bu modu seçin ve bilgisayarda şu komutu çalıştırın:", "To present live on a physical Android tablet/phone over USB, connect via USB, select this mode, and run this command on your computer:", "للعرض المباشر على جهاز Android فعلي عبر USB، وصّل الجهاز بكابل USB واختر هذا الوضع ونفّذ الأمر التالي على الحاسوب:"],
     };
     public static string Text(string key, string? language) => Entries.TryGetValue(key, out var values)
         ? values[Normalize(language) switch { "en" => 1, "ar" => 2, _ => 0 }] : key;

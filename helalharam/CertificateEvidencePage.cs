@@ -4,12 +4,8 @@ using HelalRehber.Shared;
 namespace helalharam;
 public sealed class CertificateEvidencePage:ContentPage
 {
-#if ANDROID
-    private const string BaseUrl="http://10.0.2.2:5088/";
-#else
-    private const string BaseUrl="http://localhost:5088/";
-#endif
-    private readonly HttpClient client=new(new HttpClientHandler {UseCookies=true,AllowAutoRedirect=false}){BaseAddress=new Uri(BaseUrl),Timeout=TimeSpan.FromSeconds(60)};
+    private static string BaseUrl => ApiConfig.BaseUrl;
+    private readonly HttpClient client=new(new HttpClientHandler {UseCookies=true,AllowAutoRedirect=false}){BaseAddress=ApiConfig.BaseUri,Timeout=TimeSpan.FromSeconds(60)};
     private readonly Entry name=new(){Placeholder=Ui.T("certificateName"),MaxLength=160}, reference=new(){Placeholder=Ui.T("certificateReference"),MaxLength=100},number=new(){Placeholder=Ui.T("certificateNumber"),MaxLength=100},url=new(){Placeholder=Ui.T("certificateSourceUrl"),Keyboard=Keyboard.Url,MaxLength=1000},from=new(){Placeholder=Ui.T("certificateValidFrom"),MaxLength=10},until=new(){Placeholder=Ui.T("certificateValidUntil"),MaxLength=10};
     private readonly Editor scope=new(){Placeholder=Ui.T("certificateScope"),MaxLength=1000,HeightRequest=90},notes=new(){Placeholder=Ui.T("certificateNotes"),MaxLength=2000,HeightRequest=70};
     private readonly Picker kind=new(){Title=Ui.T("certificateKind"),ItemsSource=new[]{Ui.T("certificateProductKind"),Ui.T("certificateRestaurantKind")},SelectedIndex=0},issuer=new(){Title=Ui.T("certificateIssuer")};
