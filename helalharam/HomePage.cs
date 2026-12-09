@@ -115,6 +115,7 @@ public sealed class HomePage : TabbedPage
         stack.Add(Group(Ui.T("profileDietGroup"), Text(Ui.T("profileLimit")),
             Action(Ui.T("profileAllergenSettings"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new FoodPreferencesPage())))));
         stack.Add(Group(Ui.T("profileExploreGroup"),
+            Action(Ui.T("ecodesNav"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage()))),
             Action(Ui.T("profileTranslation"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TranslationPage()))),
             Action(Ui.T("profileTravel"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage()))),
             Action(Ui.T("profileCertificates"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CertificateEvidencePage())))));

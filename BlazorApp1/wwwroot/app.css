@@ -21,3 +21,12 @@
 .community-card form {margin-block:12px;}
 
 .food-preference-form {display:grid;gap:12px;max-width:720px;}.food-preference-form fieldset {display:grid;gap:8px;}.food-finding {border-left:4px solid #b15c20;padding:12px;background:#fff5e8;margin-block:12px;}.food-preferences {overflow-wrap:anywhere;}
+
+.status-restricted{background:#fdecec;color:#a62626;border:1px solid #f2b8b5}
+.status-safe{background:#e9f7ef;color:#1d6b43;border:1px solid #b7dfc7}
+.ecode-code{display:inline-flex;align-items:center;justify-content:center;padding:5px 11px;border-radius:8px;background:#1e4b3d;color:#fff;font:700 13px Manrope,sans-serif;letter-spacing:.3px}
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:20px;border:1px solid #d5ded7;background:#fff;color:#243b35;text-decoration:none;font:600 12px 'DM Sans',sans-serif}
+.filter-chip:hover{border-color:#1e4b3d}
+.filter-chip.active{background:#1e4b3d;color:#fff;border-color:#1e4b3d}
+.ecode-card{min-height:0}

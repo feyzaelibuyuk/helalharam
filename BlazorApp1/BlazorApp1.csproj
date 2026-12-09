@@ -32,4 +32,5 @@
 <ItemGroup><Compile Include="..\Shared\CertificateEvidence.cs" Link="Shared\CertificateEvidence.cs" /></ItemGroup>
 <ItemGroup><Content Remove="certificate-evidence/**" /><None Remove="certificate-evidence/**" /></ItemGroup>
 <ItemGroup><Compile Include="..\Shared\FoodPreferences.cs" Link="Shared/FoodPreferences.cs" /></ItemGroup>
+<ItemGroup><Compile Include="..\Shared\ECodeCatalog.cs" Link="Shared/ECodeCatalog.cs" /></ItemGroup>
 </Project>

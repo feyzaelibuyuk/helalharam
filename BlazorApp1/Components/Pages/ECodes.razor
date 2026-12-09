@@ -1,0 +1,100 @@
+@page "/ecodes"
+@using HelalRehber.Shared
+
+<PageTitle>@Ui.T("ecodesPageTitle") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar">
+        <a class="brand" href="/" data-enhance-nav="false">@Ui.T("backCatalog")</a>
+        <a href="/ingredients" data-enhance-nav="false">@Ui.T("ingredientsBadge")</a>
+        <span class="beta-pill">@Ui.T("ecodesBadge")</span>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> @Ui.T("ecodesBadge")</div>
+        <h1>@Ui.T("ecodesHeading")</h1>
+        <p>@Ui.T("ecodesIntro")</p>
+        <form method="get" action="/ecodes">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input name="q" value="@Query" aria-label="@Ui.T("ecodesSearchPlaceholder")" placeholder="@Ui.T("ecodesSearchPlaceholder")" maxlength="80" />
+                @if (!string.IsNullOrEmpty(ActiveRisk))
+                {
+                    <input type="hidden" name="risk" value="@ActiveRisk" />
+                }
+                <button class="search-button" type="submit">@Ui.T("search") <span>→</span></button>
+            </div>
+        </form>
+        <div class="filter-chips" role="navigation" aria-label="@Ui.T("filter")">
+            <a class="filter-chip @(ActiveRisk == "" ? "active" : "")" href="@FilterUrl("")" data-enhance-nav="false">@Ui.T("ecodesFilterAll") (@ECodeCatalog.All.Count)</a>
+            <a class="filter-chip chip-restricted @(ActiveRisk == ECodeCatalog.RiskRestricted ? "active" : "")" href="@FilterUrl(ECodeCatalog.RiskRestricted)" data-enhance-nav="false">@Ui.T("ecodesFilterRestricted") (@CountByRisk(ECodeCatalog.RiskRestricted))</a>
+            <a class="filter-chip chip-uncertain @(ActiveRisk == ECodeCatalog.RiskUncertain ? "active" : "")" href="@FilterUrl(ECodeCatalog.RiskUncertain)" data-enhance-nav="false">@Ui.T("ecodesFilterUncertain") (@CountByRisk(ECodeCatalog.RiskUncertain))</a>
+            <a class="filter-chip chip-safe @(ActiveRisk == ECodeCatalog.RiskLow ? "active" : "")" href="@FilterUrl(ECodeCatalog.RiskLow)" data-enhance-nav="false">@Ui.T("ecodesFilterLow") (@CountByRisk(ECodeCatalog.RiskLow))</a>
+        </div>
+    </section>
+
+    <section class="catalog-section">
+        <div class="results-label">@Ui.F("ecodesCount", Items.Count)</div>
+        @if (Items.Count == 0)
+        {
+            <div class="empty-state">@Ui.T("ecodesEmpty")</div>
+        }
+        else
+        {
+            <div class="card-grid">
+                @foreach (var item in Items)
+                {
+                    <article class="info-card ecode-card">
+                        <div class="card-top">
+                            <span class="ecode-code" dir="ltr">@item.Code</span>
+                            <span class="status @RiskCss(item.RiskLevel)">@RiskLabel(item.RiskLevel)</span>
+                        </div>
+                        <div class="product-brand">@item.Category</div>
+                        <h3>@item.Name</h3>
+                        <p class="ingredients" dir="ltr">@item.AltNames</p>
+                        <p class="ingredients"><strong>@Ui.T("ecodesOrigin"):</strong> @item.OriginSummary</p>
+                        <div class="card-note"><span>ⓘ</span> <strong>@Ui.T("ecodesHalalNote"):</strong> @item.HalalNote</div>
+                        <p class="ingredients" style="margin-top:10px"><strong>@Ui.T("ecodesCommonProducts"):</strong> @item.CommonProducts</p>
+                        <div class="card-source">
+                            <a href="@item.SourceUrl" target="_blank" rel="noopener noreferrer">@item.SourceTitle ↗</a>
+                            <a href="@($"/ingredients?text={Uri.EscapeDataString(item.Code + ", " + item.Name)}&language=tr")" data-enhance-nav="false">@Ui.T("ecodesTryEvaluate")</a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <footer class="disclaimer"><span>ⓘ</span><p><strong>@Ui.T("infoNote")</strong> — @Ui.T("ecodesDisclaimer")</p></footer>
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    [SupplyParameterFromQuery(Name = "risk")] public string? Risk { get; set; }
+
+    private string ActiveRisk => ECodeCatalog.NormalizeRisk(Risk);
+    private IReadOnlyList<ECodeEntry> Items => ECodeCatalog.Search(Query, ActiveRisk);
+
+    private static int CountByRisk(string risk) => ECodeCatalog.All.Count(x => x.RiskLevel == risk);
+
+    private string FilterUrl(string risk)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Query)) parts.Add("q=" + Uri.EscapeDataString(Query.Trim()));
+        if (!string.IsNullOrEmpty(risk)) parts.Add("risk=" + Uri.EscapeDataString(risk));
+        return parts.Count == 0 ? "/ecodes" : "/ecodes?" + string.Join("&", parts);
+    }
+
+    private static string RiskCss(string risk) => risk switch
+    {
+        ECodeCatalog.RiskRestricted => "status-restricted",
+        ECodeCatalog.RiskLow => "status-safe",
+        _ => "status-review"
+    };
+
+    private string RiskLabel(string risk) => risk switch
+    {
+        ECodeCatalog.RiskRestricted => Ui.T("ecodesFilterRestricted"),
+        ECodeCatalog.RiskLow => Ui.T("ecodesFilterLow"),
+        _ => Ui.T("ecodesFilterUncertain")
+    };
+}

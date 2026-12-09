@@ -228,6 +228,10 @@ app.MapPost("/favorites/{action}", async (string action, HttpContext context, IA
     return Results.Redirect(action == "remove" ? "/favorites" : new FavoriteItem(kind, id, "", "").Url);
 });
 
+app.MapGet("/api/ecodes", (string? q, string? risk) => {
+    var items = ECodeCatalog.Search(q, risk);
+    return Results.Ok(new { Count = items.Count, Items = items });
+});
 app.MapGet("/api/travel/cities", (TravelCatalog catalog,string? q)=>Results.Ok(catalog.Cities(q)));
 app.MapPost("/api/travel/search", async (TravelSearch input,TravelCatalog catalog,HttpContext context,CancellationToken token)=>{
     context.Response.Headers.CacheControl="no-store";var result=await catalog.SearchAsync(input,token);return Results.Json(result,statusCode:result.HttpStatus);

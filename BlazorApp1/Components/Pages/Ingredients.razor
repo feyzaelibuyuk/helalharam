@@ -1,10 +1,11 @@
 @page "/ingredients"
 @using BlazorApp1.Services
 @using HelalHaram.Shared
+@using HelalRehber.Shared
 
 <PageTitle>@Ui.T("ingredientsPageTitle")</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a class="brand" href="/">@Ui.T("ingredientsBackCatalog")</a><span class="beta-pill">@Ui.T("ingredientsBadge")</span></header>
+    <header class="topbar"><a class="brand" href="/">@Ui.T("ingredientsBackCatalog")</a><a href="/ecodes" data-enhance-nav="false">@Ui.T("ecodesNav")</a><span class="beta-pill">@Ui.T("ingredientsBadge")</span></header>
     <section class="hero">
         <h1>@Ui.T("ingredientsHeading")</h1>
         <p>@Ui.T("ingredientsIntro")</p>
@@ -45,6 +46,29 @@
                     </article>
                 }
             </div>
+            @{
+                var mentioned = ECodeCatalog.ExtractMentionedCodes(Text);
+            }
+            @if (mentioned.Count > 0)
+            {
+                <h3 style="margin-top:24px">@Ui.T("ecodesMentionedHeading")</h3>
+                <div class="card-grid">
+                    @foreach (var entry in mentioned)
+                    {
+                        var badgeCss = entry.RiskLevel == ECodeCatalog.RiskRestricted ? "status-restricted" : entry.RiskLevel == ECodeCatalog.RiskLow ? "status-safe" : "status-review";
+                        var badgeText = entry.RiskLevel == ECodeCatalog.RiskRestricted ? Ui.T("ecodesFilterRestricted") : entry.RiskLevel == ECodeCatalog.RiskLow ? Ui.T("ecodesFilterLow") : Ui.T("ecodesFilterUncertain");
+                        <article class="info-card ecode-card">
+                            <div class="card-top">
+                                <span class="ecode-code" dir="ltr">@entry.Code</span>
+                                <span class="status @badgeCss">@badgeText</span>
+                            </div>
+                            <h4>@entry.Name</h4>
+                            <p class="ingredients">@entry.HalalNote</p>
+                            <a href="@($"/ecodes?q={Uri.EscapeDataString(entry.Code)}")" data-enhance-nav="false">@Ui.T("ecodesNav") →</a>
+                        </article>
+                    }
+                </div>
+            }
         </section>
     }
 </main>
