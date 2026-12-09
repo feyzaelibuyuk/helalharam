@@ -1,11 +1,11 @@
-﻿@page "/products/{Id:int}"
+@page "/products/{Id:int}"
 @using BlazorApp1.Models
 @using BlazorApp1.Services
 @inject ProductCatalog Catalog
 
-<PageTitle>Ürün detayı | Helal mi?</PageTitle>
-<main class="app-shell">
-    <header class="topbar"><a class="brand" href="/">← Kataloğa dön</a><span class="beta-pill">ÜRÜN DETAYI</span></header>
+<PageTitle>@Ui.T("productDetails") | Helal mi?</PageTitle>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a><span class="beta-pill">@Ui.T("productDetails")</span></header>
     @if (error is not null)
     {
         <div class="empty-state" role="alert">@error <a href="@($"/products/{Id}")" data-enhance-nav="false">Tekrar dene</a></div>
@@ -31,19 +31,19 @@
         </section>
         <BlazorApp1.Components.Shared.FoodPreferencePanel Text="@(p.OriginalIngredients.Length>0?p.OriginalIngredients:p.Ingredients)" Language="@p.IngredientsLanguage"/>
         <section class="catalog-section"><div class="card-grid">
-            <article class="info-card"><h2>İçindekiler</h2><p class="ingredients">@p.Ingredients</p>
+            <article class="info-card"><h2>@Ui.T("ingredients")</h2><p class="ingredients">@p.Ingredients</p>
                 <h3>Özgün etiket metni</h3><p class="ingredients">@(p.OriginalIngredients.Length == 0 ? "Özgün metin henüz kaydedilmedi." : p.OriginalIngredients)</p>
                 <div class="card-source">İçerik dili: @(p.IngredientsLanguage.Length == 0 ? "Belirtilmedi" : p.IngredientsLanguage)</div>
                 <p><a href="@($"/translate/catalog/{p.Id}")" data-enhance-nav="false">İçindekilerin tamamını çevir →</a></p>
                 <p class="ingredients">Özgün metin korunur. Çeviri için aşağıdaki bağlantıdan metni kontrol edip ayrıca onay verin.</p>
             </article>
             <article class="info-card"><h2>Kaynak ve kayıt bilgisi</h2>
-                <p class="ingredients">Barkod: @p.Barcode</p>
+                <p class="ingredients">@Ui.T("barcode"): @p.Barcode</p>
                 <p class="ingredients">Satış ülkesi: @(p.CountryCode.Length == 0 ? "Belirtilmedi" : p.CountryCode)</p>
                 <p class="ingredients">Kaynak: @p.Source</p>
                 <p class="ingredients">Kontrol tarihi: @(p.LastCheckedUtc?.ToString("dd.MM.yyyy") ?? "Henüz doğrulanmadı")</p>
                 <p class="ingredients">@(p.IsDemo ? "Demo — doğrulanmış değerlendirme değildir." : p.IsVerified ? "Kayıtlı kaynak kontrol edilmiş." : "Kaynak kontrolü tamamlanmadı.")</p>
-                @if (SafeSource(p.SourceUrl)) { <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a> }
+                @if (SafeSource(p.SourceUrl)) { <a href="@p.SourceUrl" target="_blank" rel="noopener noreferrer">@Ui.T("openSource")</a> }
                 else { <p class="ingredients">Kaynak bağlantısı yok.</p> }
             </article>
         </div></section>
@@ -56,11 +56,11 @@
                         <h3>@alternative.Product.Name</h3><p class="ingredients">@alternative.Reason</p>
                         <p class="ingredients">@alternative.Product.Ingredients</p>
                         <div class="card-source">@alternative.Product.Source</div>
-                        <a href="@($"/products/{alternative.Product.Id}")">Alternatifin detayını incele →</a>
+                        <a href="@($"/products/{alternative.Product.Id}")">@Ui.T("productAlternativeDetails")</a>
                     </article>
                 }
             </div>
-            @if (detail.Alternatives.Count == 0) { <div class="empty-state">Henüz önerilecek alternatif yok.</div> }
+            @if (detail.Alternatives.Count == 0) { <div class="empty-state">@Ui.T("productNoAlternatives")</div> }
         </section>
         <footer class="disclaimer"><p>Şüpheli veya yetersiz bilgi, kesin haram hükmü değildir. Demo kayıtlar gerçek ürün tavsiyesi veya sertifika değildir.</p></footer>
     }
@@ -83,3 +83,4 @@
     private static bool SafeSource(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) &&
         (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
 }
+
