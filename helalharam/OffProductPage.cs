@@ -270,7 +270,7 @@ public sealed class OffProductPage : ContentPage
 
             body.Add(new Label { Text = "Helal etiketi kontrol edilmiş sertifika değildir. Veri: Open Food Facts · ODbL.", FontSize = 11, TextColor = Color.FromArgb("#7D8E86"), HorizontalTextAlignment = TextAlignment.Center });
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or TaskCanceledException or System.Text.Json.JsonException)
         {
             body.Clear();
             body.Add(Card(new Label { Text = "⚠ Sunucuya ulaşılamadı. Blazor/API projesinin çalıştığını kontrol edin.", FontSize = 14, TextColor = Color.FromArgb("#B91C1C") }, "#FDECEC", "#F3BDBD", 1.2));

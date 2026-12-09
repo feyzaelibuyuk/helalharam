@@ -148,7 +148,7 @@ public sealed class DishDetailsPage : ContentPage
             correction.Clicked += async (_, _) => await Navigation.PushAsync(new CorrectionPage("restaurant", id.ToString(), r.Name + " · " + r.Dish, client));
             body.Add(correction);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or TaskCanceledException or System.Text.Json.JsonException)
         {
             body.Clear();
             body.Add(Card(new Label { Text = Ui.T("dishLoadError"), FontSize = 14, TextColor = Color.FromArgb("#B91C1C") }, "#FDECEC", "#F3BDBD"));

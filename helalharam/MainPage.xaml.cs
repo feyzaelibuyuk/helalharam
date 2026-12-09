@@ -124,7 +124,7 @@ public partial class MainPage : ContentPage
             }
             ConnectionStatus.Text = "";
         }
-        catch (HttpRequestException)
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or System.Text.Json.JsonException)
         {
             ResultsList.ItemsSource = Array.Empty<CatalogCard>();
             ResultCount.Text = Ui.T("notLoaded");

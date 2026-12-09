@@ -125,7 +125,7 @@ public sealed class ConnectionCheckPage : ContentPage
             }
         }
         catch (OperationCanceledException) { if (ReferenceEquals(pending, attempt)) { status.TextColor = Color.FromArgb("#B91C1C"); status.Text = Ui.T("connectionTimeout"); } }
-        catch (HttpRequestException) { status.TextColor = Color.FromArgb("#B91C1C"); status.Text = Ui.T("connectionUnavailable"); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException) { status.TextColor = Color.FromArgb("#B91C1C"); status.Text = Ui.T("connectionUnavailable"); }
         catch (JsonException) { status.TextColor = Color.FromArgb("#B91C1C"); status.Text = Ui.T("connectionParseError"); }
         finally { if (ReferenceEquals(pending, attempt)) { pending = null; check.IsEnabled = true; } }
     }

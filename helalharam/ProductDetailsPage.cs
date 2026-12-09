@@ -273,7 +273,7 @@ public sealed class ProductDetailsPage : ContentPage
             // 8. Disclaimer
             body.Add(new Label { Text = Ui.T("detailDisclaimer"), FontSize = 11, TextColor = Color.FromArgb("#7D8E86"), HorizontalTextAlignment = TextAlignment.Center });
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.WebException or IOException or TaskCanceledException or System.Text.Json.JsonException)
         {
             body.Clear();
             var errStack = new VerticalStackLayout { Spacing = 10 };
