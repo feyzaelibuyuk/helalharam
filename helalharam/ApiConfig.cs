@@ -6,9 +6,18 @@ internal static class ApiConfig
     public const string ModeEmulator = "emulator";
     public const string ModeUsbDevice = "usb";
 
+    private static string DefaultMode =>
+        DeviceInfo.Current.DeviceType == DeviceType.Virtual ? ModeEmulator : ModeUsbDevice;
+
     public static string Mode
     {
-        get => Preferences.Default.Get(ModeKey, ModeEmulator) == ModeUsbDevice ? ModeUsbDevice : ModeEmulator;
+        get
+        {
+            var saved = Preferences.Default.Get(ModeKey, "");
+            if (saved == ModeUsbDevice) return ModeUsbDevice;
+            if (saved == ModeEmulator) return ModeEmulator;
+            return DefaultMode;
+        }
         set => Preferences.Default.Set(ModeKey, value == ModeUsbDevice ? ModeUsbDevice : ModeEmulator);
     }
 
@@ -26,10 +35,6 @@ internal static class ApiConfig
 
     public static Uri BaseUri => new(BaseUrl);
 
-    public static HttpClient CreateClient(TimeSpan? timeout = null)
-    {
-        var client = new HttpClient { BaseAddress = BaseUri };
-        if (timeout is { } t) client.Timeout = t;
-        return client;
-    }
+    public static HttpClient CreateClient(TimeSpan? timeout = null) =>
+        new() { BaseAddress = BaseUri, Timeout = timeout ?? TimeSpan.FromSeconds(15) };
 }
