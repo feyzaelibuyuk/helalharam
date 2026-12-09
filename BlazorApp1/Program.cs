@@ -201,31 +201,56 @@ app.MapPost("/favorites/{action}", async (string action, HttpContext context, IA
 {
     try { await antiforgery.ValidateRequestAsync(context); }
     catch (AntiforgeryValidationException) { return Results.BadRequest("Form süresi dolmuş. Sayfayı yenileyin."); }
-    if (action is not ("toggle" or "remove" or "clear")) return Results.NotFound();
+    if (action is not ("toggle" or "tag" or "remove" or "clear")) return Results.NotFound();
     var form = await context.Request.ReadFormAsync();
     var kind = form["kind"].ToString(); var id = form["id"].ToString();
+    var rawTag = form["tag"].ToString();
+    var returnFilter = FavoriteList.NormalizeFilter(form["filter"].ToString());
+    var favoritesRedirect = returnFilter.Length == 0 ? "/favorites" : "/favorites?list=" + returnFilter;
     var items = favorites.Read(context);
     if (action == "clear") { favorites.Write(context, []); return Results.Redirect("/favorites"); }
     if (!FavoriteList.Valid(kind, id)) return Results.BadRequest("Geçersiz ürün bağlantısı.");
-    var removed = items.RemoveAll(x => x.Kind == kind && x.Id == id) > 0;
-    if (action == "toggle" && !removed)
+    if (action == "tag")
     {
+        if (!FavoriteList.SetTag(items, kind, id, rawTag)) return Results.BadRequest("Favori kaydı güncellenemedi.");
+        favorites.Write(context, items);
+        return Results.Redirect(favoritesRedirect);
+    }
+    var existing = items.FirstOrDefault(x => x.Kind == kind && x.Id == id);
+    if (action == "remove")
+    {
+        items.RemoveAll(x => x.Kind == kind && x.Id == id);
+        favorites.Write(context, items);
+        return Results.Redirect(favoritesRedirect);
+    }
+    var requestedTag = string.IsNullOrWhiteSpace(rawTag) ? "" : FavoriteList.NormalizeTag(rawTag);
+    if (existing is not null && (requestedTag.Length == 0 || existing.ListTag == requestedTag))
+    {
+        items.RemoveAll(x => x.Kind == kind && x.Id == id);
+    }
+    else if (existing is not null)
+    {
+        if (!FavoriteList.SetTag(items, kind, id, requestedTag)) return Results.BadRequest("Favori kaydı güncellenemedi.");
+    }
+    else
+    {
+        var tag = FavoriteList.NormalizeTag(rawTag);
         FavoriteItem? item;
         if (kind == "catalog")
         {
             var detail = await catalog.GetDetailAsync(int.Parse(id));
-            item = detail is null ? null : new(kind, id, detail.Product.Name, detail.Product.Brand);
+            item = detail is null ? null : new(kind, id, detail.Product.Name, detail.Product.Brand, tag);
         }
         else
         {
             var result = await off.FindAsync(id, context.RequestAborted);
-            item = result.Product is { } p ? new(kind, p.Barcode, p.Name, p.Brand) : null;
+            item = result.Product is { } p ? new(kind, p.Barcode, p.Name, p.Brand, tag) : null;
         }
         if (item is null) return Results.BadRequest("Ürün alınamadı. Ürün sayfasından tekrar deneyin.");
         if (!FavoriteList.Add(items, item)) return Results.BadRequest("Favori alanı doldu. Favoriler sayfasından bir ürünü çıkarın.");
     }
     favorites.Write(context, items);
-    return Results.Redirect(action == "remove" ? "/favorites" : new FavoriteItem(kind, id, "", "").Url);
+    return Results.Redirect(new FavoriteItem(kind, id, "", "").Url);
 });
 
 app.MapGet("/api/ecodes", (string? q, string? risk) => {

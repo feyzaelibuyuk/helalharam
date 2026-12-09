@@ -2,16 +2,38 @@
 @using BlazorApp1.Services
 @inject BrowserFavorites Favorites
 @inject IHttpContextAccessor Context
-<form method="post" action="/favorites/toggle" data-enhance="false">
-    <AntiforgeryToken />
-    <input type="hidden" name="kind" value="@Kind" />
-    <input type="hidden" name="id" value="@Id" />
-    <button type="submit" class="search-button">@(saved ? "Favorilerden çıkar" : "Favorilere ekle")</button>
-    <a href="/favorites" data-enhance-nav="false">Favorilerim →</a>
-</form>
+
+<div class="favorite-actions">
+    @if (savedItem is null)
+    {
+        <form method="post" action="/favorites/toggle" data-enhance="false" class="favorite-form-row">
+            <AntiforgeryToken />
+            <input type="hidden" name="kind" value="@Kind" />
+            <input type="hidden" name="id" value="@Id" />
+            <button type="submit" name="tag" value="@FavoriteList.TagSafe" class="search-button fav-btn-safe">@Ui.T("favoritesAddSafe")</button>
+            <button type="submit" name="tag" value="@FavoriteList.TagUncertain" class="search-button fav-btn-uncertain">@Ui.T("favoritesAddUncertain")</button>
+            <a href="/favorites" data-enhance-nav="false">@Ui.T("myFavorites") →</a>
+        </form>
+    }
+    else
+    {
+        var isSafe = savedItem.ListTag == FavoriteList.TagSafe;
+        var otherTag = isSafe ? FavoriteList.TagUncertain : FavoriteList.TagSafe;
+        <form method="post" action="/favorites/toggle" data-enhance="false" class="favorite-form-row">
+            <AntiforgeryToken />
+            <input type="hidden" name="kind" value="@Kind" />
+            <input type="hidden" name="id" value="@Id" />
+            <span class="status @(isSafe ? "status-safe" : "status-review")">@Ui.T(isSafe ? "favoritesInSafeList" : "favoritesInUncertainList")</span>
+            <button type="submit" name="tag" value="@otherTag" class="fav-btn-secondary">@Ui.T(isSafe ? "favoritesMoveToUncertain" : "favoritesMoveToSafe")</button>
+            <button type="submit" name="tag" value="@savedItem.ListTag" class="fav-btn-secondary">@Ui.T("removeFavorite")</button>
+            <a href="/favorites" data-enhance-nav="false">@Ui.T("myFavorites") →</a>
+        </form>
+    }
+</div>
+
 @code {
     [Parameter] public string Kind { get; set; } = "";
     [Parameter] public string Id { get; set; } = "";
-    private bool saved;
-    protected override void OnParametersSet() => saved = Favorites.Read(Context.HttpContext).Any(x => x.Kind == Kind && x.Id == Id);
+    private FavoriteItem? savedItem;
+    protected override void OnParametersSet() => savedItem = Favorites.Read(Context.HttpContext).FirstOrDefault(x => x.Kind == Kind && x.Id == Id);
 }

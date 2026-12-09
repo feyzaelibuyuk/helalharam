@@ -3,25 +3,103 @@
 @using HelalRehber.Shared
 @inject BrowserFavorites Store
 @inject IHttpContextAccessor Context
+
 <PageTitle>@Ui.T("favoritesTitle") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a class="brand" href="/" data-enhance-nav="false">@Ui.T("backCatalog")</a><span class="beta-pill">@Ui.T("favoritesBadge")</span></header>
-    <section class="hero"><h1>@Ui.T("favoritesTitle")</h1><p>@Ui.T("favoritesIntro")</p></section>
-    <section class="catalog-section">
-    @if (items.Count == 0) { <div class="empty-state">@Ui.T("favoritesEmpty")</div> }
-    <div class="card-grid">
-    @foreach (var item in items)
-    {
-        <article class="info-card"><h2>@item.Name</h2><p class="ingredients">@item.Brand</p><p class="ingredients">@(item.Kind == "off" ? "Open Food Facts" : Ui.T("localCatalog")) · @item.Id</p>
-        <a href="@item.Url" data-enhance-nav="false">@Ui.T("openCurrentProduct")</a>
-        <form method="post" action="/favorites/remove" data-enhance="false"><AntiforgeryToken /><input type="hidden" name="kind" value="@item.Kind" /><input type="hidden" name="id" value="@item.Id" /><button type="submit">@Ui.T("removeFavorite")</button></form></article>
-    }
-    </div>
-    @if (items.Count > 0) { <form method="post" action="/favorites/clear" data-enhance="false"><AntiforgeryToken /><button type="submit">@Ui.T("clearFavorites")</button></form> }
-    <p class="ingredients">@Ui.T("favoritesCookieNote")</p>
+    <header class="topbar">
+        <a class="brand" href="/" data-enhance-nav="false">@Ui.T("backCatalog")</a>
+        <span class="beta-pill">@Ui.T("favoritesBadge")</span>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> @Ui.T("favoritesSubtitle")</div>
+        <h1>@Ui.T("favoritesTitle")</h1>
+        <p>@Ui.T("favoritesIntro")</p>
+        <div class="filter-chips" role="navigation" aria-label="@Ui.T("filter")">
+            <a class="filter-chip @(ActiveFilter == "" ? "active" : "")" href="/favorites" data-enhance-nav="false">@Ui.T("favoritesFilterAll") (@allItems.Count)</a>
+            <a class="filter-chip @(ActiveFilter == FavoriteList.TagSafe ? "active" : "")" href="/favorites?list=safe" data-enhance-nav="false">@Ui.T("favoritesFilterSafe") (@safeCount)</a>
+            <a class="filter-chip @(ActiveFilter == FavoriteList.TagUncertain ? "active" : "")" href="/favorites?list=uncertain" data-enhance-nav="false">@Ui.T("favoritesFilterUncertain") (@uncertainCount)</a>
+        </div>
     </section>
+
+    <section class="catalog-section">
+        <div class="section-heading">
+            <div class="results-label" style="margin:0">@Ui.F("favoritesSavedHeader", visibleItems.Count)</div>
+            <div class="results-label" style="margin:0">@Ui.T("favoritesNotApprovalShort")</div>
+        </div>
+
+        @if (allItems.Count == 0)
+        {
+            <div class="empty-state">@Ui.T("favoritesEmpty")</div>
+        }
+        else if (visibleItems.Count == 0)
+        {
+            <div class="empty-state">@Ui.T("favoritesEmptyFiltered")</div>
+        }
+        else
+        {
+            <div class="card-grid">
+                @foreach (var item in visibleItems)
+                {
+                    var isSafe = item.ListTag == FavoriteList.TagSafe;
+                    var otherTag = isSafe ? FavoriteList.TagUncertain : FavoriteList.TagSafe;
+                    <article class="info-card fav-card">
+                        <div class="card-top">
+                            <div class="product-icon @(isSafe ? "" : "restaurant-icon")">@(isSafe ? "✓" : "⚠")</div>
+                            <span class="status @(isSafe ? "status-safe" : "status-review")">@Ui.T(isSafe ? "favoritesFilterSafe" : "favoritesFilterUncertain")</span>
+                        </div>
+                        <div class="product-brand">@item.Brand</div>
+                        <h3>@item.Name</h3>
+                        <p class="ingredients">@(item.Kind == "off" ? "Open Food Facts" : Ui.T("localCatalog")) · @item.Id</p>
+                        <div class="fav-card-actions">
+                            <a href="@item.Url" data-enhance-nav="false">@Ui.T("openCurrentProduct") →</a>
+                            <form method="post" action="/favorites/tag" data-enhance="false">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="kind" value="@item.Kind" />
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="tag" value="@otherTag" />
+                                <input type="hidden" name="filter" value="@ActiveFilter" />
+                                <button type="submit" class="fav-btn-secondary">@Ui.T(isSafe ? "favoritesMoveToUncertain" : "favoritesMoveToSafe")</button>
+                            </form>
+                            <form method="post" action="/favorites/remove" data-enhance="false">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="kind" value="@item.Kind" />
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="filter" value="@ActiveFilter" />
+                                <button type="submit" class="fav-btn-secondary">@Ui.T("removeFavorite")</button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        @if (allItems.Count > 0)
+        {
+            <form method="post" action="/favorites/clear" data-enhance="false" style="margin-top:20px">
+                <AntiforgeryToken />
+                <button type="submit" class="fav-btn-secondary">@Ui.T("clearFavorites")</button>
+            </form>
+        }
+        <p class="ingredients" style="margin-top:16px">@Ui.T("favoritesCookieNote")</p>
+    </section>
+
+    <footer class="disclaimer"><span>ⓘ</span><p><strong>@Ui.T("infoNote")</strong> — @Ui.T("favoritesPersonalListNote")</p></footer>
 </main>
+
 @code {
-    private List<FavoriteItem> items = [];
-    protected override void OnInitialized() => items = Store.Read(Context.HttpContext);
+    [SupplyParameterFromQuery(Name = "list")] public string? ListFilter { get; set; }
+    private List<FavoriteItem> allItems = [];
+    private List<FavoriteItem> visibleItems = [];
+    private int safeCount;
+    private int uncertainCount;
+    private string ActiveFilter => FavoriteList.NormalizeFilter(ListFilter);
+
+    protected override void OnParametersSet()
+    {
+        allItems = Store.Read(Context.HttpContext);
+        safeCount = allItems.Count(x => x.ListTag == FavoriteList.TagSafe);
+        uncertainCount = allItems.Count(x => x.ListTag == FavoriteList.TagUncertain);
+        visibleItems = FavoriteList.Filter(allItems, ActiveFilter);
+    }
 }

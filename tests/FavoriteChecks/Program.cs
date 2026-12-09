@@ -18,4 +18,16 @@ Check(!FavoriteList.Add(items, new("catalog", "21", "x", "x")) && items.Count ==
 items.Clear();
 for(var i=1;i<=20;i++) FavoriteList.Add(items,new("catalog",i.ToString(),new string('食',70),new string('食',40)));
 Check(JsonSerializer.Serialize(items).Length <= 4000, "Çerez boyutu aşımı");
-Console.WriteLine("PASS: kalıcılık, tekrar kayıt, kaynak ayrımı, güvenli bağlantılar, bozuk veri ve depolama sınırları.");
+
+// Güvenli / Şüpheli kişisel liste ayrımı kontrolleri
+items.Clear();
+Check(FavoriteList.Add(items, new("catalog", "1", "Sütaş Yoğurt", "Sütaş", FavoriteList.TagSafe)), "Güvenli listeye eklenemedi");
+Check(FavoriteList.Add(items, new("off", "3017620422003", "İthal Jelibon", "Marka", FavoriteList.TagUncertain)), "Şüpheli listeye eklenemedi");
+Check(FavoriteList.Filter(items, FavoriteList.TagSafe).Count == 1, "Güvenli filtre hatalı");
+Check(FavoriteList.Filter(items, FavoriteList.TagUncertain).Count == 1, "Şüpheli filtre hatalı");
+Check(FavoriteList.SetTag(items, "catalog", "1", FavoriteList.TagUncertain) && FavoriteList.Filter(items, FavoriteList.TagUncertain).Count == 2, "Liste etiketi değiştirilemedi");
+var legacy = FavoriteList.Read("[{\"Kind\":\"catalog\",\"Id\":\"5\",\"Name\":\"Eski Kayıt\",\"Brand\":\"Marka\"}]");
+Check(legacy.Count == 1 && legacy[0].ListTag == FavoriteList.TagSafe, "Eski JSON geriye dönük uyumlu okunmadı");
+Check(FavoriteList.NormalizeTag("unknown") == FavoriteList.TagSafe, "Geçersiz etiket güvenli varsayılana dönmedi");
+
+Console.WriteLine("PASS: kalıcılık, tekrar kayıt, kaynak ayrımı, Güvenli/Şüpheli liste ayrımı, güvenli bağlantılar, bozuk veri ve depolama sınırları.");

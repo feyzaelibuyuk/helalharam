@@ -940,6 +940,22 @@ public static class UiCatalog
         ["ecodesMentionedHeading"] = ["Metinde geçen E-kodları (Sözlük özeti)", "E-codes mentioned in text (Glossary summary)", "رموز E المذكورة في النص (ملخص القاموس)"],
         ["ecodesDisclaimer"] = ["Bu E-Kod sözlüğü kaynaklı bilgilendirme rehberidir; kesin dini hüküm veya ürün bazlı helal sertifikası yerine geçmez. Üretici formülü ülkeye ve tarihe göre değişebilir.", "This E-code glossary is an informational guide with sources; it does not replace a definitive religious ruling or product halal certificate. Manufacturer formulas vary by country and date.", "هذا القاموس دليل إرشادي بمصادر؛ ولا يُعد حكمًا دينيًا قاطعًا أو شهادة حلال للمنتج. قد تختلف تركيبات الشركات حسب البلد والتاريخ."],
         ["ecodesOfflineNote"] = ["Çevrimdışı çalışır · 24 yaygın katkı kaydı", "Works offline · 24 common additive entries", "يعمل دون إنترنت · 24 مادة مضافة شائعة"],
+        ["favoritesSubtitle"] = ["Kayıtlı Gıdalar", "Saved Foods", "الأطعمة المحفوظة"],
+        ["favoritesSavedHeader"] = ["KAYITLI ÜRÜNLER ({0})", "SAVED PRODUCTS ({0})", "المنتجات المحفوظة ({0})"],
+        ["favoritesNotApprovalShort"] = ["Eski kayıtlar onay değildir", "Saved items are not approval", "السجلات المحفوظة ليست اعتمادًا"],
+        ["favoritesFilterAll"] = ["Tümü", "All", "الكل"],
+        ["favoritesFilterSafe"] = ["● Güvenli Listem", "● My Safe List", "● قائمتي الآمنة"],
+        ["favoritesFilterUncertain"] = ["▲ Şüpheli Listem", "▲ My Uncertain List", "▲ قائمتي المشكوك فيها"],
+        ["favoritesAddSafe"] = ["● Güvenli listeye ekle", "● Add to Safe list", "● أضف إلى القائمة الآمنة"],
+        ["favoritesAddUncertain"] = ["▲ Şüpheli listeye ekle", "▲ Add to Uncertain list", "▲ أضف إلى القائمة المشكوك فيها"],
+        ["favoritesMoveToSafe"] = ["Güvenli listeye taşı", "Move to Safe list", "نقل إلى القائمة الآمنة"],
+        ["favoritesMoveToUncertain"] = ["Şüpheli listeye taşı", "Move to Uncertain list", "نقل إلى القائمة المشكوك فيها"],
+        ["favoritesInSafeList"] = ["● Güvenli listende", "● In your Safe list", "● في قائمتك الآمنة"],
+        ["favoritesInUncertainList"] = ["▲ Şüpheli listende", "▲ In your Uncertain list", "▲ في قائمتك المشكوك فيها"],
+        ["favoritesPersonalListNote"] = ["Güvenli ve Şüpheli ayrımı yalnızca kendi kişisel listenizdir; resmî helal sertifikası veya kesin dini hüküm değildir. Güncel içerik için ürünü tekrar açın.", "Safe and Uncertain lists are for your personal organization only; they are not an official halal certificate or religious ruling. Open the product again for current ingredients.", "التصنيف إلى آمن ومشكوك فيه هو لتنظيمك الشخصي فقط؛ وليس شهادة حلال رسمية أو حكمًا دينيًا. افتح المنتج مجددًا لمعرفة المكونات الحالية."],
+        ["favoritesChooseListTitle"] = ["Hangi kişisel listeye eklensin?", "Which personal list should this be added to?", "إلى أي قائمة شخصية تريد الإضافة؟"],
+        ["favoritesManageTitle"] = ["Favori kaydını yönet", "Manage favorite item", "إدارة العنصر المفضل"],
+        ["favoritesEmptyFiltered"] = ["Bu kişisel listede henüz kayıtlı ürün yok.", "There are no saved products in this personal list yet.", "لا توجد منتجات محفوظة في هذه القائمة الشخصية بعد."],
     };
     public static string Text(string key, string? language) => Entries.TryGetValue(key, out var values)
         ? values[Normalize(language) switch { "en" => 1, "ar" => 2, _ => 0 }] : key;
