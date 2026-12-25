@@ -34,13 +34,26 @@ public sealed class HomePage : TabbedPage
         Children.Add(page);
     }
 
-    private View Header(string title, string subtitle)
+    private static Shadow CardShadow() => new() { Brush = Color.FromArgb("#0D291C"), Offset = new Point(0, 4), Radius = 12, Opacity = 0.08f };
+
+    private View Header(string title, string subtitle, string icon = "✨")
     {
-        var grid = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)], ColumnSpacing = 10 };
-        var left = new VerticalStackLayout { Spacing = 2 };
-        left.Add(new Label { Text = title, FontSize = 24, FontAttributes = FontAttributes.Bold, TextColor = darkText });
-        left.Add(new Label { Text = subtitle, FontSize = 13, TextColor = mutedText });
-        grid.Add(left, 0, 0);
+        var grid = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(46)), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)], ColumnSpacing = 12 };
+        grid.Add(new Border
+        {
+            WidthRequest = 46,
+            HeightRequest = 46,
+            StrokeThickness = 0,
+            BackgroundColor = Color.FromArgb("#29FFFFFF"),
+            StrokeShape = new RoundRectangle { CornerRadius = 15 },
+            VerticalOptions = LayoutOptions.Center,
+            Content = new Label { Text = icon, FontSize = 22, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+        }, 0, 0);
+
+        var left = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+        left.Add(new Label { Text = title, FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Colors.White });
+        left.Add(new Label { Text = subtitle, FontSize = 12, TextColor = Color.FromArgb("#D1FAE5"), MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation });
+        grid.Add(left, 1, 0);
 
         var pills = new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center };
         var bell = new Button
@@ -51,8 +64,8 @@ public sealed class HomePage : TabbedPage
             HeightRequest = 38,
             CornerRadius = 19,
             Padding = 0,
-            BackgroundColor = Color.FromArgb("#EFF3F1"),
-            TextColor = darkText
+            BackgroundColor = Color.FromArgb("#29FFFFFF"),
+            TextColor = Colors.White
         };
         bell.Clicked += async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true)));
         pills.Add(bell);
@@ -60,46 +73,94 @@ public sealed class HomePage : TabbedPage
         {
             WidthRequest = 38,
             HeightRequest = 38,
-            StrokeThickness = 0,
-            BackgroundColor = Color.FromArgb("#DFF4E7"),
+            StrokeThickness = 1,
+            Stroke = Color.FromArgb("#45FFFFFF"),
+            BackgroundColor = Color.FromArgb("#26FFFFFF"),
             StrokeShape = new RoundRectangle { CornerRadius = 19 },
             Content = new Label
             {
                 Text = Ui.Language.ToUpperInvariant(),
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#0D7D3B"),
+                TextColor = Colors.White,
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalTextAlignment = TextAlignment.Center
             }
         });
-        grid.Add(pills, 1, 0);
-        return grid;
+        grid.Add(pills, 2, 0);
+
+        return new Border
+        {
+            Padding = new Thickness(18, 18),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 24 },
+            Shadow = new Shadow { Brush = Color.FromArgb("#093B22"), Offset = new Point(0, 6), Radius = 16, Opacity = 0.2f },
+            Background = new LinearGradientBrush(
+                [new GradientStop(Color.FromArgb("#084D2B"), 0f), new GradientStop(Color.FromArgb("#0D7A42"), 0.55f), new GradientStop(Color.FromArgb("#0EA84B"), 1f)],
+                new Point(0, 0), new Point(1, 1)),
+            Content = grid
+        };
+    }
+
+    private Border ActionTile(string icon, string title, string subtitle, string iconBg, EventHandler<TappedEventArgs> handler)
+    {
+        var stack = new VerticalStackLayout { Spacing = 8 };
+        stack.Add(new Border
+        {
+            WidthRequest = 44,
+            HeightRequest = 44,
+            StrokeThickness = 0,
+            BackgroundColor = Color.FromArgb(iconBg),
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            HorizontalOptions = LayoutOptions.Start,
+            Content = new Label { Text = icon, FontSize = 20, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+        });
+        stack.Add(new Label { Text = title, FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = darkText, MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation });
+        stack.Add(new Label { Text = subtitle, FontSize = 12, TextColor = mutedText, MaxLines = 2, LineBreakMode = LineBreakMode.TailTruncation });
+
+        var card = new Border
+        {
+            Padding = 16,
+            BackgroundColor = Colors.White,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            Shadow = CardShadow(),
+            Content = stack
+        };
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += handler;
+        card.GestureRecognizers.Add(tap);
+        return card;
     }
 
     private Border Group(string title, params View[] views)
     {
-        var content = new VerticalStackLayout { Spacing = 10 };
-        content.Add(new Label { Text = title.ToUpperInvariant(), FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
+        var content = new VerticalStackLayout { Spacing = 12 };
+        content.Add(new Label { Text = title.ToUpperInvariant(), FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0A7A3A") });
         foreach (var view in views) content.Add(view);
         return new Border
         {
             Content = content,
-            Padding = 16,
+            Padding = 18,
             BackgroundColor = Colors.White,
-            Stroke = Color.FromArgb("#E5ECE8"),
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 16 }
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            Shadow = CardShadow()
         };
     }
 
-    private ContentPage Page(string title, VerticalStackLayout stack) => new()
+    private ContentPage Page(string title, VerticalStackLayout stack)
     {
-        Title = title,
-        BackgroundColor = Color.FromArgb("#F7F9F8"),
-        FlowDirection = Ui.Direction,
-        Content = new ScrollView { Content = stack }
-    };
+        stack.MaximumWidthRequest = 760;
+        stack.HorizontalOptions = LayoutOptions.Center;
+        return new()
+        {
+            Title = title,
+            BackgroundColor = Color.FromArgb("#F2F6F3"),
+            FlowDirection = Ui.Direction,
+            Content = new ScrollView { Content = stack }
+        };
+    }
 
     private static Label Text(string value, int size = 14, string hex = "#3D4F47") =>
         new() { Text = value, FontSize = size, TextColor = Color.FromArgb(hex) };
@@ -138,10 +199,10 @@ public sealed class HomePage : TabbedPage
 
     private ContentPage Menu()
     {
-        var stack = new VerticalStackLayout { Padding = new Thickness(20, 18, 20, 28), Spacing = 14 };
-        stack.Add(Header(Ui.T("menuHeading"), Ui.T("menuIntro")));
+        var stack = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 16 };
+        stack.Add(Header(Ui.T("menuHeading"), Ui.T("menuIntro"), "🍽️"));
 
-        // Amber Open Food / Restaurant Mode Banner (matches Restoran Menüsü mockup)
+        // Amber Open Food / Restaurant Mode Banner
         var bannerGrid = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(36)), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 10 };
         bannerGrid.Add(new Label { Text = "🍴", FontSize = 22, VerticalTextAlignment = TextAlignment.Start }, 0, 0);
         var bannerText = new VerticalStackLayout { Spacing = 3 };
@@ -151,18 +212,30 @@ public sealed class HomePage : TabbedPage
         stack.Add(new Border
         {
             Padding = 14,
-            BackgroundColor = Color.FromArgb("#FDF6DF"),
-            Stroke = Color.FromArgb("#EAD89B"),
+            BackgroundColor = Color.FromArgb("#FEF6E4"),
+            Stroke = Color.FromArgb("#EFE0B2"),
             StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 16 },
+            StrokeShape = new RoundRectangle { CornerRadius = 18 },
             Content = bannerGrid
         });
 
-        // Quick Tools Card
-        stack.Add(Group(Ui.T("menu"),
-            PrimaryAction("📷 " + Ui.T("menuReadPhoto"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new OcrPage(1)))),
-            SecondaryAction("🔊 " + Ui.T("menuQuestionCards"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new QuestionCardsPage())), "#EAF2FD", "#1D5ED6"),
-            SecondaryAction("📍 " + Ui.T("menuNearby"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage())), "#E8F7EE", "#0F8A43")));
+        // 2-Column Visual Action Tiles (replaces plain stacked buttons!)
+        var menuTiles = new Grid
+        {
+            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+            ColumnSpacing = 12,
+            RowSpacing = 12
+        };
+        menuTiles.Add(ActionTile("📷", Ui.T("menuReadPhoto"), "Menü veya yemek fotoğrafını OCR ile oku", "#E8F7EE",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new OcrPage(1)))), 0, 0);
+        menuTiles.Add(ActionTile("🔊", Ui.T("menuQuestionCards"), "10 dilde sesli restoran soru kartları", "#EAF2FD",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new QuestionCardsPage()))), 1, 0);
+        var nearbyTile = ActionTile("🗺️", Ui.T("menuNearby"), "OpenStreetMap ile yakındaki helal mekanlar", "#FEF6E4",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage())));
+        Grid.SetColumnSpan(nearbyTile, 2);
+        menuTiles.Add(nearbyTile, 0, 1);
+        stack.Add(menuTiles);
 
         // Manual Menu Input + Allergen Check + Questions
         var sourceLanguages = new[]
@@ -219,12 +292,15 @@ public sealed class HomePage : TabbedPage
 
     private ContentPage Community()
     {
-        var stack = new VerticalStackLayout { Padding = new Thickness(20, 18, 20, 28), Spacing = 14 };
-        stack.Add(Header(Ui.T("community"), Ui.T("communityIntro")));
+        var stack = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 16 };
+        stack.Add(Header(Ui.T("community"), Ui.T("communityIntro"), "👥"));
 
-        stack.Add(Group(Ui.T("community"),
-            PrimaryAction("💬 " + Ui.T("communityPostsButton"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage()))),
-            SecondaryAction("🔔 " + Ui.T("notifications"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true))), "#E8F7EE", "#0F8A43")));
+        var communityTiles = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 12 };
+        communityTiles.Add(ActionTile("💬", Ui.T("communityPostsButton"), "Paylaşımlar, % faydalı oy oranları ve rozetler", "#E8F7EE",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage()))), 0, 0);
+        communityTiles.Add(ActionTile("🔔", Ui.T("notifications"), "İnceleme ve durum bildirimlerin", "#EAF2FD",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true)))), 1, 0);
+        stack.Add(communityTiles);
 
         var local = new VerticalStackLayout { Spacing = 10, IsVisible = false };
         var toggleDraft = SecondaryAction("✎ " + Ui.T("communityLocalDraftButton"), (_, _) => local.IsVisible = !local.IsVisible);
@@ -257,8 +333,8 @@ public sealed class HomePage : TabbedPage
 
     private ContentPage Profile()
     {
-        var stack = new VerticalStackLayout { Padding = new Thickness(20, 18, 20, 28), Spacing = 14 };
-        stack.Add(Header(Ui.T("profileHeading"), Ui.T("profileSubtitle")));
+        var stack = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 16 };
+        stack.Add(Header(Ui.T("profileHeading"), Ui.T("profileSubtitle"), "🛡️"));
 
         // Card 1: BESLENME TERCİHLERİM (matches Profil ve Tercihler mockup!)
         var allergenValue = new Label { Text = Ui.T("profileNoneSelected"), FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = darkText, HorizontalTextAlignment = TextAlignment.End };
@@ -321,13 +397,23 @@ public sealed class HomePage : TabbedPage
         stack.Add(Group(Ui.T("profileLangSettingsCard"), langTiles, uiLanguage, Text(Ui.T("languageNote"), 12, "#6B7B74"), apply));
         if (Ui.Language != "tr") stack.Add(Text(Ui.T("scope"), 12, "#6B7B74"));
 
-        // Card 3: KEŞİF VE ARAÇLAR
-        stack.Add(Group(Ui.T("profileExploreGroup"),
-            SecondaryAction("📖 " + Ui.T("ecodesNav"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage())), "#E8F7EE", "#0F8A43"),
-            SecondaryAction("🌐 " + Ui.T("profileTranslation"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TranslationPage())), "#EAF2FD", "#1D5ED6"),
-            SecondaryAction("📍 " + Ui.T("profileTravel"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage())), "#E8F7EE", "#0F8A43"),
-            SecondaryAction("🛡 " + Ui.T("profileCertificates"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CertificateEvidencePage())), "#FDF5E6", "#9A5B0E"),
-            SecondaryAction("🔔 " + Ui.T("profileReviewNotifications"), async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true))))));
+        // Card 3: KEŞİF VE ARAÇLAR (2-Column Visual Tiles!)
+        var exploreTiles = new Grid
+        {
+            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
+            ColumnSpacing = 12,
+            RowSpacing = 12
+        };
+        exploreTiles.Add(ActionTile("🔬", Ui.T("ecodesNav"), "24 katkı maddesi rehberi", "#E8F7EE",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new ECodeGlossaryPage()))), 0, 0);
+        exploreTiles.Add(ActionTile("🌐", Ui.T("profileTranslation"), "Etiket ve menü çevirisi", "#EAF2FD",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TranslationPage()))), 1, 0);
+        exploreTiles.Add(ActionTile("🗺️", Ui.T("profileTravel"), "Yakındaki helal mekanlar", "#E8F7EE",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new TravelPage()))), 0, 1);
+        exploreTiles.Add(ActionTile("📜", Ui.T("profileCertificates"), "Resmî sertifika kaynakları", "#FEF6E4",
+            async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CertificateEvidencePage()))), 1, 1);
+        stack.Add(exploreTiles);
 
         // Card 4: Version + Connection Check Bar (matches mockup bottom card!)
         var versionBar = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)], ColumnSpacing = 8 };

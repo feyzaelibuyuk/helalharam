@@ -17,24 +17,69 @@ public sealed class FoodPreferencesPage : ContentPage
     public FoodPreferencesPage()
     {
         Title = "Alerjen / diyet tercihleri";
-        BackgroundColor = Color.FromArgb("#F7F9F8");
+        BackgroundColor = Color.FromArgb("#F2F6F3");
         FlowDirection = Ui.Direction;
 
-        var body = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 14 };
-        body.Add(new Label { Text = "Kişisel Alerjen ve Diyet Tercihleri", FontSize = 23, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
-        body.Add(new Label { Text = "Seçimler cihazın güvenli deposunda saklanır; barkod, ürün detayı, etiket OCR ve menü ekranlarında otomatik uyarı verir.", FontSize = 13, TextColor = Color.FromArgb("#5E7168") });
-
-        var allergenStack = new VerticalStackLayout { Spacing = 8 };
-        allergenStack.Add(new Label { Text = "ALERJEN HASSASİYETİ (14 GRUP)", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
-        foreach (var a in FoodPreferenceRules.All)
+        var body = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 16, MaximumWidthRequest = 760, HorizontalOptions = LayoutOptions.Center };
+        body.Add(new Border
         {
+            Padding = new Thickness(20, 18),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 24 },
+            Shadow = new Shadow { Brush = Color.FromArgb("#093B22"), Offset = new Point(0, 6), Radius = 16, Opacity = 0.2f },
+            Background = new LinearGradientBrush(
+                [new GradientStop(Color.FromArgb("#084D2B"), 0f), new GradientStop(Color.FromArgb("#0D7A42"), 0.55f), new GradientStop(Color.FromArgb("#0EA84B"), 1f)],
+                new Point(0, 0), new Point(1, 1)),
+            Content = new VerticalStackLayout
+            {
+                Spacing = 4,
+                Children =
+                {
+                    new Label { Text = "🛡️ Kişisel Alerjen & Diyet", FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Colors.White },
+                    new Label { Text = "Seçimler cihazın güvenli deposunda saklanır; barkod, ürün detayı, OCR ve menüde otomatik uyarı verir.", FontSize = 12, TextColor = Color.FromArgb("#D1FAE5") }
+                }
+            }
+        });
+
+        var allergenStack = new VerticalStackLayout { Spacing = 12 };
+        allergenStack.Add(new Label { Text = "ALERJEN HASSASİYETİ (14 GRUP)", FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0A7A3A") });
+        var allergenGrid = new Grid
+        {
+            ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star)],
+            ColumnSpacing = 10,
+            RowSpacing = 10
+        };
+        var items = FoodPreferenceRules.All;
+        for (var i = 0; i < (items.Length + 1) / 2; i++) allergenGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        for (var i = 0; i < items.Length; i++)
+        {
+            var a = items[i];
             var box = new CheckBox { Color = Color.FromArgb("#0EA84B"), VerticalOptions = LayoutOptions.Center };
             allergens[a.Id] = box;
-            var row = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 8 };
+            var row = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 6 };
             row.Add(box, 0, 0);
-            row.Add(new Label { Text = a.Name, FontSize = 14, TextColor = Color.FromArgb("#18241F"), VerticalTextAlignment = TextAlignment.Center }, 1, 0);
-            allergenStack.Add(row);
+            row.Add(new Label { Text = a.Name, FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#15241E"), VerticalTextAlignment = TextAlignment.Center, LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2 }, 1, 0);
+            var chip = new Border
+            {
+                Padding = new Thickness(8, 8, 10, 8),
+                BackgroundColor = Color.FromArgb("#F7FAF8"),
+                Stroke = Color.FromArgb("#E1EAE4"),
+                StrokeThickness = 1.5,
+                StrokeShape = new RoundRectangle { CornerRadius = 14 },
+                Content = row
+            };
+            void SyncChip()
+            {
+                chip.BackgroundColor = Color.FromArgb(box.IsChecked ? "#E8F7EE" : "#F7FAF8");
+                chip.Stroke = Color.FromArgb(box.IsChecked ? "#0EA84B" : "#E1EAE4");
+            }
+            box.CheckedChanged += (_, _) => SyncChip();
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => box.IsChecked = !box.IsChecked;
+            chip.GestureRecognizers.Add(tap);
+            allergenGrid.Add(chip, i % 2, i / 2);
         }
+        allergenStack.Add(allergenGrid);
         body.Add(Card(allergenStack));
 
         var dietStack = new VerticalStackLayout { Spacing = 10 };

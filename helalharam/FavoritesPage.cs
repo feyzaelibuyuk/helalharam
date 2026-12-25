@@ -106,7 +106,7 @@ internal static class DeviceFavorites
 
 public sealed class FavoritesPage : ContentPage
 {
-    private readonly VerticalStackLayout body = new() { Padding = new Thickness(20, 18, 20, 28), Spacing = 14 };
+    private readonly VerticalStackLayout body = new() { Padding = new Thickness(18, 16, 18, 28), Spacing = 15, MaximumWidthRequest = 760, HorizontalOptions = LayoutOptions.Center };
     private HttpClient client = ApiConfig.CreateClient();
     private HttpClient Client => client.BaseAddress == ApiConfig.BaseUri ? client : (client = ApiConfig.CreateClient());
     private string activeFilter = "";
@@ -114,7 +114,7 @@ public sealed class FavoritesPage : ContentPage
     public FavoritesPage()
     {
         Title = Ui.T("favorites");
-        BackgroundColor = Color.FromArgb("#F7F9F8");
+        BackgroundColor = Color.FromArgb("#F2F6F3");
         FlowDirection = Ui.Direction;
         Content = new ScrollView { Content = body };
     }
@@ -133,12 +133,23 @@ public sealed class FavoritesPage : ContentPage
         var uncertainCount = allItems.Count(x => x.ListTag == FavoriteList.TagUncertain);
         var visible = FavoriteList.Filter(allItems, activeFilter);
 
-        // Top Header (matches Favori Ürünler mockup)
-        var header = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)], ColumnSpacing = 10 };
-        var titles = new VerticalStackLayout { Spacing = 2 };
-        titles.Add(new Label { Text = Ui.T("favoritesTitle"), FontSize = 24, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") });
-        titles.Add(new Label { Text = Ui.T("favoritesSubtitle"), FontSize = 13, TextColor = Color.FromArgb("#6B7B74") });
-        header.Add(titles, 0, 0);
+        // Top Emerald Gradient Header Banner
+        var header = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(46)), new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)], ColumnSpacing = 12 };
+        header.Add(new Border
+        {
+            WidthRequest = 46,
+            HeightRequest = 46,
+            StrokeThickness = 0,
+            BackgroundColor = Color.FromArgb("#29FFFFFF"),
+            StrokeShape = new RoundRectangle { CornerRadius = 15 },
+            VerticalOptions = LayoutOptions.Center,
+            Content = new Label { Text = "❤️", FontSize = 21, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+        }, 0, 0);
+
+        var titles = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
+        titles.Add(new Label { Text = Ui.T("favoritesTitle"), FontSize = 22, FontAttributes = FontAttributes.Bold, TextColor = Colors.White });
+        titles.Add(new Label { Text = Ui.T("favoritesSubtitle"), FontSize = 12, TextColor = Color.FromArgb("#D1FAE5") });
+        header.Add(titles, 1, 0);
 
         var pills = new HorizontalStackLayout { Spacing = 8, VerticalOptions = LayoutOptions.Center };
         var bell = new Button
@@ -149,8 +160,8 @@ public sealed class FavoritesPage : ContentPage
             HeightRequest = 38,
             CornerRadius = 19,
             Padding = 0,
-            BackgroundColor = Color.FromArgb("#EFF3F1"),
-            TextColor = Color.FromArgb("#18241F")
+            BackgroundColor = Color.FromArgb("#29FFFFFF"),
+            TextColor = Colors.White
         };
         bell.Clicked += async (_, _) => await Navigation.PushModalAsync(new NavigationPage(new CommunityPage(true)));
         pills.Add(bell);
@@ -158,21 +169,32 @@ public sealed class FavoritesPage : ContentPage
         {
             WidthRequest = 38,
             HeightRequest = 38,
-            StrokeThickness = 0,
-            BackgroundColor = Color.FromArgb("#DFF4E7"),
+            StrokeThickness = 1,
+            Stroke = Color.FromArgb("#45FFFFFF"),
+            BackgroundColor = Color.FromArgb("#26FFFFFF"),
             StrokeShape = new RoundRectangle { CornerRadius = 19 },
             Content = new Label
             {
                 Text = Ui.Language.ToUpperInvariant(),
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#0D7D3B"),
+                TextColor = Colors.White,
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalTextAlignment = TextAlignment.Center
             }
         });
-        header.Add(pills, 1, 0);
-        body.Add(header);
+        header.Add(pills, 2, 0);
+        body.Add(new Border
+        {
+            Padding = new Thickness(18, 18),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 24 },
+            Shadow = new Shadow { Brush = Color.FromArgb("#093B22"), Offset = new Point(0, 6), Radius = 16, Opacity = 0.2f },
+            Background = new LinearGradientBrush(
+                [new GradientStop(Color.FromArgb("#084D2B"), 0f), new GradientStop(Color.FromArgb("#0D7A42"), 0.55f), new GradientStop(Color.FromArgb("#0EA84B"), 1f)],
+                new Point(0, 0), new Point(1, 1)),
+            Content = header
+        });
 
         // Personal List Filter Chips (Tümü / Güvenli / Şüpheli)
         var filters = new HorizontalStackLayout { Spacing = 8 };
@@ -347,11 +369,11 @@ public sealed class FavoritesPage : ContentPage
         var card = new Border
         {
             Content = row,
-            Padding = new Thickness(14, 14),
+            Padding = new Thickness(16, 15),
             BackgroundColor = Colors.White,
-            Stroke = Color.FromArgb("#E5ECE8"),
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 16 }
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            Shadow = new Shadow { Brush = Color.FromArgb("#0D291C"), Offset = new Point(0, 4), Radius = 12, Opacity = 0.08f }
         };
 
         var tap = new TapGestureRecognizer();
