@@ -6,37 +6,75 @@
 @inject IConfiguration Configuration
 <PageTitle>@Ui.T("travelTitle") | Helal Rehber</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-<header class="topbar"><a href="/" data-enhance-nav="false">@Ui.T("travelBackCatalog")</a><a href="/privacy" data-enhance-nav="false">@Ui.T("travelPrivacy")</a></header>
-<h1>@Ui.T("travelTitle")</h1>
-<p>@Ui.F("travelProviderInfo", ProviderHost)</p>
-<p>@Ui.T("travelIntro")</p>
-<form action="/travel" method="get" data-enhance="false"><label for="travel-city-query">@Ui.T("travelCityQueryLabel")</label><input id="travel-city-query" name="q" value="@Query" maxlength="80" placeholder="@Ui.T("travelCityPlaceholder")" /><button type="submit">@Ui.T("travelFindCity")</button></form>
-<p>@Ui.T("travelCityData"): <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. @Ui.T("travelCityDataNotice")</p>
-<EditForm Model="Input" OnSubmit="Search" FormName="travel" Enhance="false">
-<label for="travel-city">@Ui.T("travelCity")</label><InputSelect id="travel-city" @bind-Value="Input!.CityId"><option value="0">@Ui.T("travelChooseCity")</option>@foreach(var city in cities){<option value="@city.Id">@city.Name · @city.Country</option>}</InputSelect>
-<p><label><InputCheckbox id="travel-use-coordinates" @bind-Value="Input.UseCoordinates" /> @Ui.T("travelUseCoordinates")</label></p>
-<label for="travel-lat">@Ui.T("travelLatitude")</label><InputNumber id="travel-lat" @bind-Value="Input.Latitude" />
-<label for="travel-lon">@Ui.T("travelLongitude")</label><InputNumber id="travel-lon" @bind-Value="Input.Longitude" />
-<button type="button" data-travel-locate>@Ui.T("travelLocateButton")</button><p role="status" data-location-status>@Ui.T("travelLocationConsent")</p>
-<p><label><InputCheckbox @bind-Value="Input.Consent" /> @Ui.T("travelMapConsent")</label></p>
-<label for="travel-language">@Ui.T("travelQuestionsLanguage")</label><InputSelect id="travel-language" @bind-Value="Input.CardLanguage">@foreach(var lang in QuestionCards.Languages){<option value="@lang.Code">@lang.Name</option>}</InputSelect>
-<button type="submit" class="search-button">@Ui.T("travelSearch")</button>
-</EditForm>
-<p><a data-travel-questions data-enhance-nav="false" href="@($"/questions?language={SafeLanguage}")">@Ui.T("travelQuestionCardsLink")</a> · <a data-travel-translate data-enhance-nav="false" href="@($"/translate?target={SafeLanguage}")">@Ui.T("travelTranslateLink")</a></p>
-<p>@Ui.T("travelTranslationCoverage")</p>
+<header class="topbar">
+    <a dir="ltr" class="brand" href="/" data-enhance-nav="false"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("travelBackCatalog")</span></a>
+    <div class="topbar-nav">
+        <a data-travel-questions data-enhance-nav="false" href="@($"/questions?language={SafeLanguage}")">🔊 @Ui.T("travelQuestionCardsLink")</a>
+        <a data-travel-translate data-enhance-nav="false" href="@($"/translate?target={SafeLanguage}")">🌐 @Ui.T("travelTranslateLink")</a>
+        <a href="/privacy" data-enhance-nav="false">🔒 @Ui.T("travelPrivacy")</a>
+    </div>
+    <span class="beta-pill">🗺️ OpenStreetMap</span>
+</header>
+<section class="hero">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> SEYAHAT &amp; ETKİLEŞİMLİ HARİTA</div>
+    <h1>@Ui.T("travelTitle")</h1>
+    <p>@Ui.T("travelIntro")</p>
+    <p style="font-size:12px;margin-bottom:0">@Ui.F("travelProviderInfo", ProviderHost) · @Ui.T("travelCityData"): <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>).</p>
+</section>
+<section class="split-page-grid" style="margin-bottom:24px">
+    <div class="form-card">
+        <form action="/travel" method="get" data-enhance="false" class="search-box" style="margin-bottom:8px">
+            <span class="search-icon">📍</span>
+            <input id="travel-city-query" name="q" value="@Query" maxlength="80" placeholder="@Ui.T("travelCityPlaceholder")" aria-label="@Ui.T("travelCityQueryLabel")" />
+            <button type="submit" class="search-button">@Ui.T("travelFindCity")</button>
+        </form>
+        <EditForm Model="Input" OnSubmit="Search" FormName="travel" Enhance="false">
+            <label for="travel-city">🏙️ @Ui.T("travelCity")</label>
+            <InputSelect id="travel-city" @bind-Value="Input!.CityId"><option value="0">@Ui.T("travelChooseCity")</option>@foreach(var city in cities){<option value="@city.Id">@city.Name · @city.Country</option>}</InputSelect>
+            <label class="allergen-chip"><InputCheckbox id="travel-use-coordinates" @bind-Value="Input.UseCoordinates" /> <span>@Ui.T("travelUseCoordinates")</span></label>
+            <div class="inline-row">
+                <div style="flex:1;min-width:140px"><label for="travel-lat">@Ui.T("travelLatitude")</label><InputNumber id="travel-lat" @bind-Value="Input.Latitude" /></div>
+                <div style="flex:1;min-width:140px"><label for="travel-lon">@Ui.T("travelLongitude")</label><InputNumber id="travel-lon" @bind-Value="Input.Longitude" /></div>
+            </div>
+            <div class="inline-row">
+                <button type="button" data-travel-locate>📡 @Ui.T("travelLocateButton")</button>
+                <span role="status" data-location-status style="margin:0;flex:1">@Ui.T("travelLocationConsent")</span>
+            </div>
+            <label class="allergen-chip"><InputCheckbox @bind-Value="Input.Consent" /> <span>@Ui.T("travelMapConsent")</span></label>
+            <label for="travel-language">🔊 @Ui.T("travelQuestionsLanguage")</label>
+            <InputSelect id="travel-language" @bind-Value="Input.CardLanguage">@foreach(var lang in QuestionCards.Languages){<option value="@lang.Code">@lang.Name</option>}</InputSelect>
+            <button type="submit" class="search-button">🗺️ @Ui.T("travelSearch") →</button>
+        </EditForm>
+    </div>
+    <aside class="form-side-card">
+        <h3>Harita Nasıl Kullanılır?</h3>
+        <div class="side-step-item"><div class="side-step-num">1</div><p>Üstteki kutuya bir şehir yazın (örn: <strong>İstanbul, Londra, Berlin, Tokyo</strong>) ve <strong>Şehir Bul</strong>'a basın.</p></div>
+        <div class="side-step-item"><div class="side-step-num">2</div><p>Listeden şehri seçip harita iznini onaylayın ve <strong>Ara</strong> butonuna tıklayın.</p></div>
+        <div class="side-step-item"><div class="side-step-num">3</div><p>@Ui.T("travelTranslationCoverage") @Ui.T("travelCityDataNotice")</p></div>
+    </aside>
+</section>
 @if(result is not null){
 <p role="status">@LocalizedResultMessage(result)</p>
 @if(result.HasCenter){
-<p>@Ui.T("travelCenter"): @result.Latitude, @result.Longitude · @(result.HttpStatus==200?Ui.F("travelPlacesCount",result.Places.Count,result.FetchedUtc?.ToString("u",CultureInfo.InvariantCulture)??"—"):Ui.T("travelDataFailed"))</p>
-<div data-travel-map data-lat="@Invariant(result.Latitude)" data-lon="@Invariant(result.Longitude)" data-places="@JsonSerializer.Serialize(result.Places)" data-tiles="@TileUrl" style="height:380px;border-radius:16px" role="region" aria-label="@Ui.T("travelMapAria")"></div>
-<p role="status" data-map-status>@Ui.T("travelMapFallback")</p>
-<p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@Ui.T("travelCopyright")</a>. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">@Ui.T("travelReportMap")</a>. @Ui.T("travelMapNoRefresh")</p>
+<div class="map-frame-card">
+    <p class="results-label">@Ui.T("travelCenter"): @result.Latitude, @result.Longitude · @(result.HttpStatus==200?Ui.F("travelPlacesCount",result.Places.Count,result.FetchedUtc?.ToString("u",CultureInfo.InvariantCulture)??"—"):Ui.T("travelDataFailed"))</p>
+    <div data-travel-map data-lat="@Invariant(result.Latitude)" data-lon="@Invariant(result.Longitude)" data-places="@JsonSerializer.Serialize(result.Places)" data-tiles="@TileUrl" style="height:400px;border-radius:16px" role="region" aria-label="@Ui.T("travelMapAria")"></div>
+    <p role="status" data-map-status>@Ui.T("travelMapFallback")</p>
+    <p class="ingredients" style="margin-bottom:0">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">@Ui.T("travelCopyright")</a>. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">@Ui.T("travelReportMap")</a>. @Ui.T("travelMapNoRefresh")</p>
+</div>
 <div class="card-grid">@foreach(var place in result.Places){
-<article class="info-card"><h2>@place.Name</h2><p>@Ui.T("travelDistance"): @place.DistanceKm km · @Ui.T("travelNotRoadDistance")</p>
-<p>@Ui.T("travelAddress"): @(place.Address.Length==0?Ui.T("travelNotInSource"):place.Address)<br />@Ui.T("travelCuisine"): @(place.Cuisine.Length==0?Ui.T("travelNotInSource"):place.Cuisine)</p>
-<p><strong>@Ui.T("travelOsmClaim"): diet:halal=@place.HalalTag</strong><br />@Ui.T("travelNoCertificate")<br />@Ui.T("travelSourceDate"): @(place.SourceDate.Length==0?Ui.T("travelNotInSource"):place.SourceDate)</p>
-<a href="@place.SourceUrl" target="_blank" rel="noopener noreferrer">@Ui.T("travelSourceRecord")</a> · <a href="@place.DirectionsUrl" target="_blank" rel="noopener noreferrer">@Ui.T("travelDirections")</a>
-<p><a href="@($"/questions?language={SafeLanguage}")" data-enhance-nav="false">@Ui.T("travelAskBusiness")</a></p></article>
+<article class="info-card">
+    <div class="card-top"><div class="product-icon restaurant-icon">📍</div><span class="status status-safe">diet:halal=@place.HalalTag</span></div>
+    <h2>@place.Name</h2>
+    <p class="product-brand">@Ui.T("travelDistance"): @place.DistanceKm km · @Ui.T("travelNotRoadDistance")</p>
+    <p class="ingredients">@Ui.T("travelAddress"): @(place.Address.Length==0?Ui.T("travelNotInSource"):place.Address)<br />@Ui.T("travelCuisine"): @(place.Cuisine.Length==0?Ui.T("travelNotInSource"):place.Cuisine)</p>
+    <div class="card-note"><span>ⓘ</span> @Ui.T("travelNoCertificate") (@Ui.T("travelSourceDate"): @(place.SourceDate.Length==0?Ui.T("travelNotInSource"):place.SourceDate))</div>
+    <div class="inline-row" style="margin-top:14px">
+        <a class="pill-link" href="@place.DirectionsUrl" target="_blank" rel="noopener noreferrer">🧭 @Ui.T("travelDirections")</a>
+        <a class="pill-link" href="@place.SourceUrl" target="_blank" rel="noopener noreferrer">OSM ↗</a>
+    </div>
+    <a class="card-detail-btn" href="@($"/questions?language={SafeLanguage}")" data-enhance-nav="false">🔊 @Ui.T("travelAskBusiness") →</a>
+</article>
 }</div>
 }}
 </main>

@@ -8,40 +8,61 @@
 @inject ProductCatalog LocalProducts
 <PageTitle>@Ui.T("translationTitle") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a href="/">@Ui.T("backCatalog")</a></header>
-    <h1>@Ui.T("translationHeading")</h1>
-    @if(CatalogId is not null)
-    {
-        <p>@Ui.T("translationRecordNotice") <a href="@($"/products/{CatalogId}")" data-enhance-nav="false">@Ui.T("translationBackToRecord")</a></p>
-    }
-    <p>@Ui.T("translationIntro")</p>
+    <header class="topbar">
+        <a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("backCatalog")</span></a>
+        <span class="beta-pill">🌐 OPUS-MT Çeviri</span>
+    </header>
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> ETİKET &amp; MENÜ ÇEVİRİSİ + ÖN ANALİZ</div>
+        <h1>@Ui.T("translationHeading")</h1>
+        @if(CatalogId is not null)
+        {
+            <p>@Ui.T("translationRecordNotice") <a class="pill-link" href="@($"/products/{CatalogId}")" data-enhance-nav="false">@Ui.T("translationBackToRecord")</a></p>
+        }
+        <p style="margin-bottom:0">@Ui.T("translationIntro")</p>
+    </section>
     @if(options is null || !options.Configured || options.Languages.Count == 0)
     {
         <p role="status">@(options is null || options.Languages.Count == 0 ? Ui.T("translationNoLanguages") : Ui.T("translationNotConfigured"))</p>
     }
-    @foreach(var error in errors){<p role="alert">@error</p>}
-    <EditForm Model="Input" OnSubmit="Submit" FormName="translation">
-        <label for="translate-mode">@Ui.T("translationMode")</label>
-        <InputSelect id="translate-mode" @bind-Value="Input!.Mode">
-            <option value="label">@Ui.T("translationLabelMode")</option>
-            <option value="menu">@Ui.T("translationMenuMode")</option>
-        </InputSelect>
-        <label for="translation-text">@Ui.T("translationTextPlaceholder")</label>
-        <InputTextArea id="translation-text" dir="auto" @bind-Value="Input!.Text" rows="10" maxlength="12000" style="width:100%" />
-        <label for="source-language">@Ui.T("translationSource")</label>
-        <InputSelect id="source-language" @bind-Value="Input.SourceLanguage">
-            <option value="auto">@Ui.T("translationAutoDetect")</option>
-            @foreach(var lang in options?.Languages ?? []){<option value="@lang.Code">@lang.NativeName (@lang.Code)</option>}
-        </InputSelect>
-        <label for="target-language">@Ui.T("translationTarget")</label>
-        <InputSelect id="target-language" @bind-Value="Input.TargetLanguage">
-            <option value="">@Ui.T("translationChooseTarget")</option>
-            @foreach(var lang in options?.Languages ?? []){<option value="@lang.Code">@lang.NativeName (@lang.Code)</option>}
-        </InputSelect>
-        <p><label><InputCheckbox @bind-Value="Input.ReviewedSource" /> @Ui.T("translationReview")</label></p>
-        <p><label><InputCheckbox @bind-Value="Input.CloudConsent" /> @Ui.T("translationConsent")</label></p>
-        <button type="submit" class="search-button" disabled="@(options?.Configured != true || options.Languages.Count == 0)">@Ui.T("translationSend")</button>
-    </EditForm>
+    <section class="split-page-grid" style="margin-bottom:24px">
+        <div class="form-card">
+            @foreach(var error in errors){<p role="alert">@error</p>}
+            <EditForm Model="Input" OnSubmit="Submit" FormName="translation">
+                <label for="translate-mode">📋 @Ui.T("translationMode")</label>
+                <InputSelect id="translate-mode" @bind-Value="Input!.Mode">
+                    <option value="label">@Ui.T("translationLabelMode")</option>
+                    <option value="menu">@Ui.T("translationMenuMode")</option>
+                </InputSelect>
+                <label for="translation-text">📝 @Ui.T("translationTextPlaceholder")</label>
+                <InputTextArea id="translation-text" dir="auto" @bind-Value="Input!.Text" rows="8" maxlength="12000" placeholder="Yabancı dildeki içindekiler listesini veya menü metnini buraya yapıştırın..." />
+                <div class="inline-row">
+                    <div style="flex:1;min-width:160px">
+                        <label for="source-language">@Ui.T("translationSource")</label>
+                        <InputSelect id="source-language" @bind-Value="Input.SourceLanguage">
+                            <option value="auto">@Ui.T("translationAutoDetect")</option>
+                            @foreach(var lang in options?.Languages ?? []){<option value="@lang.Code">@lang.NativeName (@lang.Code)</option>}
+                        </InputSelect>
+                    </div>
+                    <div style="flex:1;min-width:160px">
+                        <label for="target-language">@Ui.T("translationTarget")</label>
+                        <InputSelect id="target-language" @bind-Value="Input.TargetLanguage">
+                            <option value="">@Ui.T("translationChooseTarget")</option>
+                            @foreach(var lang in options?.Languages ?? []){<option value="@lang.Code">@lang.NativeName (@lang.Code)</option>}
+                        </InputSelect>
+                    </div>
+                </div>
+                <label class="allergen-chip"><InputCheckbox @bind-Value="Input.ReviewedSource" /> <span>@Ui.T("translationReview")</span></label>
+                <label class="allergen-chip"><InputCheckbox @bind-Value="Input.CloudConsent" /> <span>@Ui.T("translationConsent")</span></label>
+                <button type="submit" class="search-button" disabled="@(options?.Configured != true || options.Languages.Count == 0)">🌐 @Ui.T("translationSend") →</button>
+            </EditForm>
+        </div>
+        <aside class="form-side-card">
+            <h3>Şeffaf Çeviri Güvencesi</h3>
+            <div class="side-step-item"><div class="side-step-num">1</div><p>Özgün etiket metni hiçbir zaman silinmez; çeviriyle yan yana iki sütunda gösterilir.</p></div>
+            <div class="side-step-item"><div class="side-step-num">2</div><p>Hem özgün metin hem çeviri üzerinde alerjen ve helal kural ön kontrolü ayrı ayrı çalıştırılır.</p></div>
+        </aside>
+    </section>
     @if(document is not null)
     {
         <section class="catalog-section">

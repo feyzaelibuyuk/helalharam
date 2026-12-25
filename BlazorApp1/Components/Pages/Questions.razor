@@ -2,26 +2,39 @@
 @using helalharam
 <PageTitle>@Ui.T("questionCardsPage") | Helal Rehber</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction" data-question-cards>
-<header class="topbar"><a href="/">@Ui.T("backCatalog")</a><a href="/translate">@Ui.T("travelTranslateLink")</a></header>
-<h1>@Ui.T("questionsHeading")</h1>
-<p>@Ui.T("questionsIntro")</p>
-<p>@Ui.T("questionsLanguageNote")</p>
-<form action="/questions" method="get" data-enhance="false">
-<label for="question-language">@Ui.T("questionsLanguageLabel")</label>
-<select name="language" id="question-language">@foreach(var option in QuestionCards.Languages){<option value="@option.Code" selected="@(option.Code==selected.Code)">@option.Name</option>}</select>
-<button type="submit">@Ui.T("questionsShowCards")</button></form>
+<header class="topbar">
+    <a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("backCatalog")</span></a>
+    <div class="topbar-nav"><a href="/translate">🌐 @Ui.T("travelTranslateLink")</a><a href="/travel" data-enhance-nav="false">🗺️ @Ui.T("travelTitle")</a></div>
+    <span class="beta-pill">🔊 10 Dil</span>
+</header>
+<section class="hero">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> RESTORAN &amp; AÇIK YEMEK İLETİŞİMİ</div>
+    <h1>@Ui.T("questionsHeading")</h1>
+    <p>@Ui.T("questionsIntro")</p>
+    <p style="font-size:13px;margin-bottom:0">@Ui.T("questionsLanguageNote") · @Ui.T("questionsSpeechInfo")</p>
+</section>
+<div class="toolbar-card">
+    <form action="/questions" method="get" data-enhance="false">
+        <label for="question-language">🌍 @Ui.T("questionsLanguageLabel")</label>
+        <select name="language" id="question-language">@foreach(var option in QuestionCards.Languages){<option value="@option.Code" selected="@(option.Code==selected.Code)">@option.Name</option>}</select>
+        <button type="submit" class="search-button">@Ui.T("questionsShowCards")</button>
+    </form>
+    <button type="button" class="btn-danger-soft" data-question-stop>⏹ @Ui.T("speechStop")</button>
+</div>
 @if(invalid){<p role="alert">@Ui.T("questionsInvalidLanguage")</p>}
-<p>@Ui.T("questionsSpeechInfo")</p>
-<noscript>@Ui.T("questionsNoScript")</noscript>
-<button type="button" data-question-stop>@Ui.T("speechStop")</button>
-<p role="status" aria-live="polite" data-question-status data-stopped="@Ui.T("speechStopped")" data-unsupported="@Ui.T("speechUnsupported")" data-voice-missing="@Ui.T("speechVoiceMissing")" data-finished="@Ui.T("speechFinished")" data-failed="@Ui.T("speechFailed")" data-speaking="@Ui.T("speechSpeaking")" data-voices-updated="@Ui.T("speechVoicesUpdated")">@Ui.T("questionsReady")</p>
+<noscript><p role="alert">@Ui.T("questionsNoScript")</p></noscript>
+<p role="status" aria-live="polite" data-question-status data-stopped="@Ui.T("speechStopped")" data-unsupported="@Ui.T("speechUnsupported")" data-voice-missing="@Ui.T("speechVoiceMissing")" data-finished="@Ui.T("speechFinished")" data-failed="@Ui.T("speechFailed")" data-speaking="@Ui.T("speechSpeaking")" data-voices-updated="@Ui.T("speechVoicesUpdated")">🔊 @Ui.T("questionsReady")</p>
 <div class="card-grid">
 @foreach(var card in QuestionCards.Get(selected.Code)){
 <article class="info-card" data-question-card data-language="@selected.Code">
-<h2>@Ui.T("questionTitle"+char.ToUpperInvariant(card.Id[0])+card.Id[1..])</h2>
-@if(selected.Code!="tr"){<p>@Ui.T("questionTextForBusiness")</p>}
-<p class="question-phrase" lang="@selected.Code" dir="@selected.Direction" style="font-size:1.3rem;white-space:pre-wrap">@card.Text</p>
-<button type="button" data-question-speak aria-label="@Ui.F("speechSpeakInLanguage",selected.Name)">@Ui.F("speechSpeakInLanguage",selected.Name)</button>
+    <div class="card-top">
+        <div class="product-icon restaurant-icon">?</div>
+        <span class="status status-safe">@selected.Name</span>
+    </div>
+    <h2>@Ui.T("questionTitle"+char.ToUpperInvariant(card.Id[0])+card.Id[1..])</h2>
+    @if(selected.Code!="tr"){<p class="product-brand">@Ui.T("questionTextForBusiness")</p>}
+    <p class="question-phrase" lang="@selected.Code" dir="@selected.Direction" style="font-size:1.15rem;line-height:1.55;font-weight:600;color:#15241e;white-space:pre-wrap;margin:6px 0 16px">@card.Text</p>
+    <button type="button" style="margin-top:auto;width:100%" data-question-speak aria-label="@Ui.F("speechSpeakInLanguage",selected.Name)">🔊 @Ui.F("speechSpeakInLanguage",selected.Name)</button>
 </article>
 }
 </div>

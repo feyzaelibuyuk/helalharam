@@ -119,12 +119,10 @@
                             <div class="product-icon">@(product.Name.Contains("Çikolata", StringComparison.OrdinalIgnoreCase) ? "🍫" : product.Name.Contains("Yoğurt", StringComparison.OrdinalIgnoreCase) ? "🥛" : "🍘")</div>
                             <span class="status @statusCss">@product.Assessment</span>
                         </div>
-                        <div class="product-brand">@product.Brand</div>
+                        <div class="product-brand">@product.Brand · @(string.IsNullOrEmpty(product.Category) ? "Genel" : product.Category) @(product.IsDemo ? "· DEMO" : "")</div>
                         <h3 dir="auto">@product.Name</h3>
                         <p dir="auto" class="ingredients">@product.Ingredients</p>
                         <div class="card-note"><span>ⓘ</span> @product.Note</div>
-                        <div class="card-source">@Ui.T("sourceStatus") <strong dir="auto">@product.Source</strong></div>
-                        <div class="card-source">@product.Category · @(product.CountryCode == "" ? Ui.T("countryUnspecified") : product.CountryCode) · @(product.IsDemo ? "DEMO" : Ui.T("catalogRecord"))</div>
                         <a class="card-detail-btn" href="@($"/products/{product.Id}")">@Ui.T("details") →</a>
                     </article>
                 }
@@ -142,18 +140,43 @@
                             <div class="product-icon restaurant-icon">🍽️</div>
                             <span class="status status-review">⚠ @Ui.T("askBusiness")</span>
                         </div>
-                        <div class="product-brand">@restaurant.Name</div>
+                        <div class="product-brand">@restaurant.Name · @(restaurant.City.Length == 0 ? Ui.T("cityUnspecified") : restaurant.City)</div>
                         <h3 dir="auto">@restaurant.Dish</h3>
-                        <p class="ingredients">@(restaurant.IsDemo ? Ui.T("demoBusiness") : Ui.T("sourceUnverified")) · @(restaurant.City.Length == 0 ? Ui.T("cityUnspecified") : restaurant.City) · @restaurant.Branch</p>
                         <p class="ingredients">@restaurant.PossibleIngredients</p>
-                        <div class="card-note"><span>?</span> @Ui.T("questions") @restaurant.Questions</div>
-                        <div class="card-source">@Ui.T("source") <strong>@restaurant.InformationSource</strong></div>
+                        <div class="card-note"><span>?</span> @restaurant.Questions</div>
                         <a class="card-detail-btn" href="@($"/restaurants/{restaurant.Id}")">@Ui.T("dishDetails") →</a>
                     </article>
                 }
             </div>
             @if (restaurants.Count == 0) { <div class="empty-state">@Ui.T("noDishes")</div> }
         }
+    </section>
+
+    <section class="steps-strip" aria-label="Nasıl çalışır">
+        <article class="step-showcase-card">
+            <div class="step-showcase-top">
+                <div class="step-showcase-icon">📷</div>
+                <span class="step-showcase-badge">01 · TARAMA</span>
+            </div>
+            <h3>Barkod, Etiket veya Menü</h3>
+            <p>Web'den barkod ve içindekiler girin; Android mobil uygulamada kamerayla barkod tarayın veya etiket fotoğrafını OCR ile okuyun.</p>
+        </article>
+        <article class="step-showcase-card">
+            <div class="step-showcase-top">
+                <div class="step-showcase-icon">🔬</div>
+                <span class="step-showcase-badge">02 · ANALİZ</span>
+            </div>
+            <h3>14 Helal Kuralı &amp; Kişisel Alerjen</h3>
+            <p>E120, E441 (jelatin), E471, alkol ve domuz türevleri taranır; seçtiğiniz 14 alerjen ve özel diyet filtreleri anında eşleştirilir.</p>
+        </article>
+        <article class="step-showcase-card">
+            <div class="step-showcase-top">
+                <div class="step-showcase-icon">🧭</div>
+                <span class="step-showcase-badge">03 · REHBER</span>
+            </div>
+            <h3>Şeffaf Kaynak &amp; 10 Dilde Sesli Soru</h3>
+            <p>DHCE/IFANCA kaynaklı açıklamalar, alternatif öneriler, haritada helal etiketli mekanlar ve restorana 10 dilde sesli soru kartları.</p>
+        </article>
     </section>
 
     <footer class="disclaimer"><span>ⓘ</span><p><strong>@Ui.T("infoNote")</strong> — @Ui.T("homeDisclaimer")</p></footer>

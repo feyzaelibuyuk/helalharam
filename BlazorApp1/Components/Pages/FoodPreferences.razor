@@ -1,18 +1,53 @@
 @page "/food-preferences"
 @inject BrowserFoodPreferences Preferences
 <PageTitle>@Ui.T("foodPreferencesTitle")</PageTitle>
-<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a></header><h1>@Ui.T("foodPreferencesTitle")</h1>
-<p>@Ui.T("foodPreferencesIntro")</p>
-<p>@Ui.T("foodPreferenceLimits")</p><p>@Ui.T("foodPreferenceHow")</p>
-@if(Saved=="1"){<p role="status">@Ui.T("foodPreferencesSaved")</p>}
-@{var current=Preferences.Read();}
-<form method="post" action="/food-preferences/save" data-enhance="false" class="food-preference-form"><AntiforgeryToken/>
-<fieldset><legend>@Ui.T("allergenGroups")</legend>@foreach(var a in HelalRehber.Shared.FoodPreferenceRules.All){<label><input type="checkbox" name="allergens" value="@a.Id" checked="@current.Allergens.Contains(a.Id)"/> @Ui.T("allergen_"+a.Id)</label>}</fieldset>
-<label for="diet-choice">@Ui.T("specialDiet")</label><select id="diet-choice" name="diet">@foreach(var d in new[]{"none","vegetarian","vegan"}){<option value="@d" selected="@(current.Diet==d)">@(d=="none"?Ui.T("dietNone"):d=="vegan"?Ui.T("dietVegan"):Ui.T("dietVegetarian"))</option>}</select>
-<label><input name="gluten" type="checkbox" value="true" checked="@current.AvoidGluten"/> @Ui.T("avoidGluten")</label>
-<label><input name="lactose" type="checkbox" value="true" checked="@current.AvoidLactose"/> @Ui.T("avoidLactose")</label>
-<label for="food-custom">@Ui.T("customAvoid")</label><input id="food-custom" name="custom" maxlength="500" value="@current.Custom"/>
-<button type="submit" class="search-button">@Ui.T("savePreferences")</button></form>
-<form method="post" action="/food-preferences/clear" data-enhance="false"><AntiforgeryToken/><button type="submit">@Ui.T("clearFoodPreferences")</button></form>
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar">
+        <a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("backCatalog")</span></a>
+        <span class="beta-pill">🛡️ Kişisel Koruma</span>
+    </header>
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> KİŞİSEL BESLENME &amp; ALERJEN PROFİLİ</div>
+        <h1>@Ui.T("foodPreferencesTitle")</h1>
+        <p>@Ui.T("foodPreferencesIntro")</p>
+        <p style="font-size:13px;margin-bottom:0">@Ui.T("foodPreferenceHow")</p>
+    </section>
+    @if(Saved=="1"){<p role="status">✓ @Ui.T("foodPreferencesSaved")</p>}
+    @{var current=Preferences.Read();}
+    <section class="split-page-grid">
+        <div class="form-card">
+            <form method="post" action="/food-preferences/save" data-enhance="false" class="food-preference-form" style="max-width:100%">
+                <AntiforgeryToken/>
+                <fieldset class="allergen-grid">
+                    <legend>⚠️ @Ui.T("allergenGroups")</legend>
+                    @foreach(var a in HelalRehber.Shared.FoodPreferenceRules.All)
+                    {
+                        <label class="allergen-chip"><input type="checkbox" name="allergens" value="@a.Id" checked="@current.Allergens.Contains(a.Id)"/> <span>@Ui.T("allergen_"+a.Id)</span></label>
+                    }
+                </fieldset>
+                <label for="diet-choice">🥗 @Ui.T("specialDiet")</label>
+                <select id="diet-choice" name="diet">@foreach(var d in new[]{"none","vegetarian","vegan"}){<option value="@d" selected="@(current.Diet==d)">@(d=="none"?Ui.T("dietNone"):d=="vegan"?Ui.T("dietVegan"):Ui.T("dietVegetarian"))</option>}</select>
+                <div class="inline-row">
+                    <label class="allergen-chip"><input name="gluten" type="checkbox" value="true" checked="@current.AvoidGluten"/> <span>🌾 @Ui.T("avoidGluten")</span></label>
+                    <label class="allergen-chip"><input name="lactose" type="checkbox" value="true" checked="@current.AvoidLactose"/> <span>🥛 @Ui.T("avoidLactose")</span></label>
+                </div>
+                <label for="food-custom">✏️ @Ui.T("customAvoid")</label>
+                <input id="food-custom" name="custom" maxlength="500" value="@current.Custom" placeholder="Örn: jelatin, alkol, tarçın, palm yağı"/>
+                <div class="inline-row">
+                    <button type="submit" class="search-button">✓ @Ui.T("savePreferences")</button>
+                </div>
+            </form>
+            <form method="post" action="/food-preferences/clear" data-enhance="false" style="margin-top:4px">
+                <AntiforgeryToken/>
+                <button type="submit" class="btn-danger-soft">🗑️ @Ui.T("clearFoodPreferences")</button>
+            </form>
+        </div>
+        <aside class="form-side-card">
+            <h3>Nasıl Çalışır?</h3>
+            <div class="side-step-item"><div class="side-step-num">1</div><p>Seçtiğiniz alerjenler, diyet ve özel kelimeler cihazınızda güvenle saklanır.</p></div>
+            <div class="side-step-item"><div class="side-step-num">2</div><p>Ürün detayında, barkod sorgusunda veya içerik analizinde eşleşme olursa üstte <strong>belirgin uyarı kartı</strong> çıkar.</p></div>
+            <div class="side-step-item"><div class="side-step-num">ⓘ</div><p>@Ui.T("foodPreferenceLimits")</p></div>
+        </aside>
+    </section>
 </main>
 @code {[SupplyParameterFromQuery(Name="saved")]public string? Saved {get;set;}}

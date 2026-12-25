@@ -959,16 +959,305 @@ form:has(#cert-status) select,
 .alt-open-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 11px; background: var(--hr-emerald-soft); color: var(--hr-emerald-dark); font: 700 13px 'Inter', sans-serif; text-decoration: none; border: 1px solid #b7e4c7; white-space: nowrap; }
 .alt-open-btn:hover { background: var(--hr-emerald); color: #ffffff; border-color: var(--hr-emerald); }
 
+/* --- Alt Sayfa Genel Form, Buton, Durum Kutusu ve Kart Görünümü --- */
+.app-shell h1:not(.hero-home h1):not(.hero h1) {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: clamp(24px, 3.2vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    margin: 0 0 10px;
+    color: var(--hr-text);
+}
+.app-shell [role="status"] {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--hr-emerald-soft);
+    border: 1px solid #b7e4c7;
+    color: var(--hr-emerald-deep);
+    font-size: 13px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+.app-shell [role="alert"] {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--hr-red-soft);
+    border: 1px solid #f5b8b8;
+    color: #991b1b;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+/* Ham HTML buton ve form elemanlarının hiçbir sayfada çirkin gri kalmaması için */
+.app-shell button:not(.search-button):not(.vote-btn):not(.fav-btn-secondary):not(.tabs button):not(.quick-links button):not(.language-picker button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    border: 1px solid #b7e4c7;
+    background: var(--hr-emerald-soft);
+    color: var(--hr-emerald-dark);
+    font: 700 13px 'Inter', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.app-shell button:not(.search-button):not(.vote-btn):not(.fav-btn-secondary):not(.tabs button):not(.quick-links button):not(.language-picker button):hover {
+    background: var(--hr-emerald);
+    color: #ffffff;
+    border-color: var(--hr-emerald);
+}
+.app-shell button.btn-danger-soft {
+    background: var(--hr-red-soft) !important;
+    color: #b91c1c !important;
+    border-color: #f5b8b8 !important;
+}
+.app-shell button.btn-danger-soft:hover {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+}
+
+.app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.search-box input):not(.quick-links input),
+.app-shell select:not(.language-picker select),
+.app-shell textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--hr-border-strong);
+    border-radius: 12px;
+    background: #ffffff;
+    font: 14px 'Inter', sans-serif;
+    color: var(--hr-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.search-box input):not(.quick-links input):focus,
+.app-shell select:not(.language-picker select):focus,
+.app-shell textarea:focus {
+    outline: none;
+    border-color: var(--hr-emerald);
+    box-shadow: 0 0 0 3px rgba(14, 168, 75, 0.14);
+}
+.app-shell input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--hr-emerald);
+    cursor: pointer;
+}
+
+/* Modern 2 Sütunlu Form + Rehber Düzeni */
+.split-page-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.9fr;
+    gap: 20px;
+    align-items: start;
+}
+.form-card {
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: var(--hr-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.form-card form {
+    display: grid;
+    gap: 12px;
+}
+.form-side-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f5fbf7 100%);
+    border: 1px solid #cce6d6;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--hr-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.form-side-card h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--hr-emerald-deep);
+}
+.side-step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid var(--hr-border);
+}
+.side-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--hr-emerald-soft);
+    color: var(--hr-emerald-dark);
+    font: 800 13px 'Plus Jakarta Sans', sans-serif;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.side-step-item p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--hr-text-muted);
+}
+
+/* Alerjen Seçim Kartları (3 Sütunlu Etkileşimli Chip Grid) */
+.allergen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0;
+}
+.allergen-grid legend {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--hr-text);
+    margin-bottom: 12px;
+    width: 100%;
+    grid-column: 1 / -1;
+}
+.allergen-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1.5px solid var(--hr-border);
+    background: var(--hr-surface-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hr-text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.allergen-chip:hover {
+    border-color: var(--hr-emerald);
+    background: var(--hr-emerald-soft);
+}
+.allergen-chip:has(input:checked) {
+    border-color: var(--hr-emerald);
+    background: var(--hr-emerald-soft);
+    color: var(--hr-emerald-deep);
+}
+
+/* Ana Sayfa "Nasıl Çalışır?" 3 Adımlı Görsel Şerit */
+.steps-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 12px 0 28px;
+}
+.step-showcase-card {
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: var(--hr-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.step-showcase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.step-showcase-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--hr-emerald-soft);
+    color: var(--hr-emerald-dark);
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+.step-showcase-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--hr-emerald-dark);
+    background: var(--hr-surface-soft);
+    border: 1px solid var(--hr-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+.step-showcase-card h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 4px 0 0;
+    color: var(--hr-text);
+}
+.step-showcase-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--hr-text-muted);
+}
+
+/* Soru Kartları Kontrol Çubuğu & Harita Çerçevesi */
+.toolbar-card {
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: 18px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--hr-shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.toolbar-card form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.toolbar-card select {
+    width: auto !important;
+    min-width: 190px;
+}
+.inline-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.map-frame-card {
+    background: var(--hr-surface);
+    border: 1px solid var(--hr-border);
+    border-radius: 20px;
+    padding: 18px;
+    margin: 20px 0;
+    box-shadow: var(--hr-shadow-sm);
+}
+
 /* --- Duyarlı (Responsive) Ekran Uyumu --- */
 @media (max-width: 960px) {
-    .feature-split { grid-template-columns: 1fr; }
-    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-split, .split-page-grid { grid-template-columns: 1fr; }
+    .card-grid, .steps-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .allergen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
     .app-shell { padding: 14px 16px 32px; }
     .hero-home { padding: 28px 22px; border-radius: 20px; }
     .hero { padding: 22px 20px; }
-    .quick-tiles-grid { grid-template-columns: 1fr; }
+    .quick-tiles-grid, .steps-strip, .allergen-grid { grid-template-columns: 1fr; }
     .card-grid { grid-template-columns: 1fr; }
     .translation-columns { grid-template-columns: 1fr; }
     .alt-card { flex-direction: column; align-items: stretch; }

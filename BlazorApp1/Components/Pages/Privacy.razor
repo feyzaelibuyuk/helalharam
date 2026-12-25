@@ -2,10 +2,12 @@
 @using HelalHaram.Shared
 <PageTitle>@Ui.T("privacy") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-<header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a></header>
-<h1>@Ui.T("privacy")</h1>
+<header class="topbar"><a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("backCatalog")</span></a><span class="beta-pill">🔒 @Ui.T("privacy")</span></header>
+<section class="hero"><div class="eyebrow"><span class="eyebrow-dot"></span> VERİ GİZLİLİĞİ &amp; ŞEFFAFLIK</div><h1>@Ui.T("privacy")</h1></section>
+<div class="card-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
 @foreach (var section in PrivacyNotice.SectionsFor(Ui.Language))
 {
-    <section class="catalog-section"><h2>@section.Title</h2><p>@section.Text</p></section>
+    <article class="info-card" style="min-height:0"><h2>@section.Title</h2><p class="ingredients" style="margin-bottom:0">@section.Text</p></article>
 }
+</div>
 </main>

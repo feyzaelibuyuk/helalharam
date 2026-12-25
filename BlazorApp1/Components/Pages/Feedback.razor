@@ -4,24 +4,45 @@
 @inject FeedbackService Feedbacks
 <PageTitle>@Ui.T("feedback") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a class="brand" href="/">@Ui.T("backCatalog")</a><a href="/privacy">@Ui.T("privacy")</a></header>
-    <h1>@Ui.T("feedbackHeading")</h1>
-    <p>@Ui.T("feedbackPrompt")</p><p>@Ui.T("feedbackPrivacy")</p>
+    <header class="topbar">
+        <a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("backCatalog")</span></a>
+        <div class="topbar-nav"><a href="/privacy">🔒 @Ui.T("privacy")</a></div>
+        <span class="beta-pill">💬 @Ui.T("feedback")</span>
+    </header>
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> KULLANICI GERİ BİLDİRİMİ</div>
+        <h1>@Ui.T("feedbackHeading")</h1>
+        <p>@Ui.T("feedbackPrompt")</p>
+        <p style="font-size:13px;margin-bottom:0">@Ui.T("feedbackPrivacy")</p>
+    </section>
     @if (receipt is not null)
     {
-        <div role="status"><h2>@Ui.T("feedbackSaved")</h2><p>@Ui.F("feedbackReceipt", receipt)</p><a href="/feedback" data-enhance-nav="false">@Ui.T("newFeedback")</a></div>
+        <div class="form-card" role="status">
+            <h2>✓ @Ui.T("feedbackSaved")</h2>
+            <p>@Ui.F("feedbackReceipt", receipt)</p>
+            <a class="pill-link" style="align-self:flex-start" href="/feedback" data-enhance-nav="false">@Ui.T("newFeedback")</a>
+        </div>
     }
     else
     {
-        @foreach (var error in errors) { <p role="alert">@error</p> }
-        <EditForm Model="Input" OnSubmit="Submit" FormName="feedback">
-            <input type="hidden" name="Input.SubmissionId" value="@Input!.SubmissionId" />
-            <label for="feedback-kind">@Ui.T("feedbackType")</label>
-            <InputSelect id="feedback-kind" @bind-Value="Input.Category"><option value="">@Ui.T("choose")</option>@foreach(var category in FeedbackRules.Categories){<option value="@category.Id">@Ui.T(category.Id == "bug" ? "feedbackBug" : category.Id == "usability" ? "feedbackUsability" : "feedbackIdea")</option>}</InputSelect>
-            <label for="feedback-message">@Ui.T("description")</label>
-            <InputTextArea id="feedback-message" @bind-Value="Input.Message" rows="6" maxlength="2000" style="width:100%" />
-            <button type="submit" class="search-button">@Ui.T("feedbackSend")</button>
-        </EditForm>
+        <section class="split-page-grid">
+            <div class="form-card">
+                @foreach (var error in errors) { <p role="alert">@error</p> }
+                <EditForm Model="Input" OnSubmit="Submit" FormName="feedback">
+                    <input type="hidden" name="Input.SubmissionId" value="@Input!.SubmissionId" />
+                    <label for="feedback-kind">📂 @Ui.T("feedbackType")</label>
+                    <InputSelect id="feedback-kind" @bind-Value="Input.Category"><option value="">@Ui.T("choose")</option>@foreach(var category in FeedbackRules.Categories){<option value="@category.Id">@Ui.T(category.Id == "bug" ? "feedbackBug" : category.Id == "usability" ? "feedbackUsability" : "feedbackIdea")</option>}</InputSelect>
+                    <label for="feedback-message">✏️ @Ui.T("description")</label>
+                    <InputTextArea id="feedback-message" @bind-Value="Input.Message" rows="6" maxlength="2000" placeholder="Karşılaştığınız hatayı veya önerinizi en az 10 karakterle yazın..." />
+                    <button type="submit" class="search-button">📩 @Ui.T("feedbackSend") →</button>
+                </EditForm>
+            </div>
+            <aside class="form-side-card">
+                <h3>Geri Bildirim Süreci</h3>
+                <div class="side-step-item"><div class="side-step-num">1</div><p>Gönderdiğiniz mesaj doğrudan <strong>SQL Server (`FeedbackSubmissions`)</strong> tablosuna kaydedilir.</p></div>
+                <div class="side-step-item"><div class="side-step-num">2</div><p>Kayıt numarası (Receipt ID) ile yönetici inceleme kuyruğunda takip edilir.</p></div>
+            </aside>
+        </section>
     }
 </main>
 @code {

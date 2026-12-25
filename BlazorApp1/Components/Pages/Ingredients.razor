@@ -5,25 +5,48 @@
 
 <PageTitle>@Ui.T("ingredientsPageTitle")</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
-    <header class="topbar"><a class="brand" href="/">@Ui.T("ingredientsBackCatalog")</a><a href="/ecodes" data-enhance-nav="false">@Ui.T("ecodesNav")</a><span class="beta-pill">@Ui.T("ingredientsBadge")</span></header>
+    <header class="topbar">
+        <a dir="ltr" class="brand" href="/"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>@Ui.T("ingredientsBackCatalog")</span></a>
+        <div class="topbar-nav">
+            <a href="/ecodes" data-enhance-nav="false">🔬 @Ui.T("ecodesNav")</a>
+            <a href="/food-preferences" data-enhance-nav="false">🛡️ Alerjen Profili</a>
+        </div>
+        <span class="beta-pill">@Ui.T("ingredientsBadge")</span>
+    </header>
     <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> 14 KURAL + E-KOD + ALERJEN ANALİZİ</div>
         <h1>@Ui.T("ingredientsHeading")</h1>
         <p>@Ui.T("ingredientsIntro")</p>
-        <p>@Ui.T("ingredientsUrlPrivacy") <a href="/privacy">@Ui.T("ingredientsPrivacyLink")</a></p>
-        <p>@Ui.T("ingredientsLimits")</p>
-        <form method="get" action="/ingredients">
-            <label for="ingredient-text">@Ui.T("ingredientsTextLabel")</label>
-            <textarea id="ingredient-text" name="text" maxlength="12000" rows="5" style="width:100%">@Text</textarea>
-            <label for="ingredient-language">@Ui.T("ingredientsTextLanguage")</label>
-            <select id="ingredient-language" name="language" value="@Language">
-                <option value="tr" selected="@(Language == "tr")">@Ui.T("ingredientsLangTurkish")</option>
-                <option value="en" selected="@(Language == "en")">@Ui.T("ingredientsLangEnglish")</option>
-                <option value="fr" selected="@(Language == "fr")">@Ui.T("ingredientsLangFrench")</option>
-                <option value="de" selected="@(Language == "de")">@Ui.T("ingredientsLangGerman")</option>
-                <option value="other" selected="@(Language == "other")">@Ui.T("ingredientsLangOther")</option>
-            </select>
-            <button type="submit" class="search-button">@Ui.T("ingredientsEvaluateButton")</button>
-        </form>
+        <div class="quick-links">
+            <span>Hızlı örnek dene:</span>
+            <a class="filter-chip" href="/ingredients?language=tr&text=Glikoz+%C5%9Furubu%2C+%C5%9Feker%2C+jelatin%2C+E120%2C+aroma+verici%2C+s%C3%BCt+tozu" data-enhance-nav="false">🍬 Jelibon (Jelatin + E120)</a>
+            <a class="filter-chip" href="/ingredients?language=tr&text=Bu%C4%9Fday+unu%2C+bitkisel+ya%C4%9F%2C+em%C3%BClgat%C3%B6r+(E471)%2C+soya+lesitini+(E322)%2C+f%C4%B1nd%C4%B1k" data-enhance-nav="false">🍪 Bisküvi (E471 + Soya)</a>
+            <a class="filter-chip" href="/ingredients?language=en&text=Sugar%2C+cocoa+butter%2C+milk+powder%2C+emulsifier+(E476)%2C+flavouring%2C+ethanol" data-enhance-nav="false">🍫 EN Etiket (E476 + Ethanol)</a>
+        </div>
+    </section>
+
+    <section class="split-page-grid" style="margin-bottom:24px">
+        <div class="form-card">
+            <form method="get" action="/ingredients">
+                <label for="ingredient-text">📝 @Ui.T("ingredientsTextLabel")</label>
+                <textarea id="ingredient-text" name="text" maxlength="12000" rows="6" placeholder="Örn: Şeker, kakao yağı, süt tozu, emülgatör (E471), jelatin, aroma verici...">@Text</textarea>
+                <label for="ingredient-language">🌐 @Ui.T("ingredientsTextLanguage")</label>
+                <select id="ingredient-language" name="language" value="@Language">
+                    <option value="tr" selected="@(Language == "tr")">@Ui.T("ingredientsLangTurkish")</option>
+                    <option value="en" selected="@(Language == "en")">@Ui.T("ingredientsLangEnglish")</option>
+                    <option value="fr" selected="@(Language == "fr")">@Ui.T("ingredientsLangFrench")</option>
+                    <option value="de" selected="@(Language == "de")">@Ui.T("ingredientsLangGerman")</option>
+                    <option value="other" selected="@(Language == "other")">@Ui.T("ingredientsLangOther")</option>
+                </select>
+                <button type="submit" class="search-button">🔍 @Ui.T("ingredientsEvaluateButton") →</button>
+            </form>
+        </div>
+        <aside class="form-side-card">
+            <h3>Neler Kontrol Edilir?</h3>
+            <div class="side-step-item"><div class="side-step-num">1</div><p><strong>Kısıtlı &amp; Şüpheli Katkılar:</strong> Domuz türevi, E120 (karmin), jelatin (E441), E471/E472, E422, E920, etanol ve aroma vericiler.</p></div>
+            <div class="side-step-item"><div class="side-step-num">2</div><p><strong>Kişisel Alerjenleriniz:</strong> Profilde seçtiğiniz süt, glüten, fıstık, soya vb. alerjenler otomatik kırmızı/turuncu uyarıyla çıkar.</p></div>
+            <div class="side-step-item"><div class="side-step-num">3</div><p>@Ui.T("ingredientsLimits") <a href="/privacy">@Ui.T("ingredientsPrivacyLink")</a></p></div>
+        </aside>
     </section>
     @if (Text is not null)
     {
