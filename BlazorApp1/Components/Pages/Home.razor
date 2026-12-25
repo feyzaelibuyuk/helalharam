@@ -12,44 +12,98 @@
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
     <header class="topbar">
         <a dir="ltr" class="brand" href="/" aria-label="Helal Rehber ana sayfa"><img src="logo.png" alt="Helal Rehber" class="brand-logo-img" /><span>Helal <span class="brand-dot">Rehber</span></span></a>
-        <a href="/ecodes" data-enhance-nav="false">@Ui.T("ecodesNav")</a>
-        <a href="/travel" data-enhance-nav="false">@Ui.T("travelTitle")</a>
-        <a href="/questions" data-enhance-nav="false">@Ui.T("questionCardsTitle")</a>
-        <a href="/favorites" data-enhance-nav="false">@Ui.T("myFavorites")</a><span class="beta-pill">@Ui.T("catalogBadge")</span>
+        <nav class="topbar-nav" aria-label="Ana menü">
+            <a href="/ecodes" data-enhance-nav="false">🔬 @Ui.T("ecodesNav")</a>
+            <a href="/travel" data-enhance-nav="false">🗺️ @Ui.T("travelTitle")</a>
+            <a href="/questions" data-enhance-nav="false">🔊 @Ui.T("questionCardsTitle")</a>
+            <a href="/favorites" data-enhance-nav="false">❤️ @Ui.T("myFavorites")</a>
+        </nav>
+        <span class="beta-pill">@Ui.T("catalogBadge")</span>
     </header>
 
-    <section class="hero">
+    <section class="hero-home">
         <div class="eyebrow"><span class="eyebrow-dot"></span> @Ui.T("eyebrow")</div>
         <h1>@Ui.T("heroFirst")<br /><span>@Ui.T("heroSecond")</span></h1>
         <p>@Ui.T("heroDescription")</p>
-        <form method="get" action="/">
-        <div class="search-box">
-            <span class="search-icon">⌕</span>
-            <input name="q" aria-label="@Ui.T("searchLabel")" @bind="query" @bind:event="oninput" placeholder="@Ui.T("searchPlaceholder")" />
-            <button class="search-button" type="submit">@Ui.T("search") <span>→</span></button>
+        <div class="hero-search-wrap">
+            <form method="get" action="/">
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input name="q" aria-label="@Ui.T("searchLabel")" @bind="query" @bind:event="oninput" placeholder="@Ui.T("searchPlaceholder")" />
+                    <button class="search-button" type="submit">@Ui.T("search") <span>→</span></button>
+                </div>
+                <input type="hidden" name="mode" value="@(showProducts ? "products" : "restaurants")" />
+                <div class="hero-filter-row">
+                    @if (showProducts)
+                    {
+                        <div class="quick-links"><label>@Ui.T("country") <input dir="ltr" name="country" aria-label="@Ui.T("country")" @bind="country" maxlength="2" placeholder="@Ui.T("countryHint")" /></label></div>
+                    }
+                    else
+                    {
+                        <div class="quick-links"><label for="restaurant-city">@Ui.T("city") <input id="restaurant-city" name="city" @bind="city" placeholder="@Ui.T("cityHint")" maxlength="80" /></label></div>
+                    }
+                    <div class="quick-links">
+                        <span>@Ui.T("popular")</span>
+                        <button type="button" @onclick='() => QuickSearch("jelatin")'>@Ui.T("gelatin")</button>
+                        <button type="button" @onclick='() => QuickSearch("E471")'>E471</button>
+                        <button type="button" @onclick='() => QuickSearch("aroma verici")'>@Ui.T("flavour")</button>
+                    </div>
+                </div>
+            </form>
         </div>
-        <input type="hidden" name="mode" value="@(showProducts ? "products" : "restaurants")" />
-        @if (showProducts) {
-            <div class="quick-links"><label>@Ui.T("country") <input dir="ltr" name="country" aria-label="@Ui.T("country")" @bind="country" maxlength="2" placeholder="@Ui.T("countryHint")" /></label></div>
-        }
-        else {
-            <div class="quick-links"><label for="restaurant-city">@Ui.T("city")</label><input id="restaurant-city" name="city" @bind="city" placeholder="@Ui.T("cityHint")" maxlength="80" /></div>
-        }
-</form><div class="quick-links"><span>@Ui.T("popular")</span><button @onclick='() => QuickSearch("jelatin")'>@Ui.T("gelatin")</button><button @onclick='() => QuickSearch("E471")'>E471</button><button @onclick='() => QuickSearch("aroma verici")'>@Ui.T("flavour")</button></div>
+    </section>
+
+    <section class="feature-split">
+        <div class="feature-panel">
+            <div class="feature-panel-head">
+                <div class="feature-badge-icon">📦</div>
+                <div>
+                    <h2>@Ui.T("realBarcode")</h2>
+                    <p>@Ui.T("offDescription")</p>
+                </div>
+            </div>
+            <form method="get" action="/off" class="search-box">
+                <span class="search-icon">║▌</span>
+                <input dir="ltr" name="barcode" aria-label="@Ui.T("sourceBarcodeAria")" inputmode="numeric" maxlength="14" placeholder="@Ui.T("barcodeHint")" />
+                <button type="submit" class="search-button">@Ui.T("lookupBarcode") →</button>
+            </form>
+            <div class="feature-links-row">
+                <a class="pill-link" href="/ingredients" data-enhance-nav="false">📝 @Ui.T("manualIngredients") →</a>
+                <a class="pill-link" href="/translate" data-enhance-nav="false">🌐 Etiket / menü çevirisi →</a>
+            </div>
+        </div>
+
+        <div class="quick-tiles-grid">
+            <a class="quick-tile" href="/ecodes" data-enhance-nav="false">
+                <div class="quick-tile-icon tile-green">🔬</div>
+                <strong>@Ui.T("ecodesNav")</strong>
+                <span>E120, E441, E471 dahil 24 katkı maddesi risk ve kaynak rehberi</span>
+            </a>
+            <a class="quick-tile" href="/food-preferences" data-enhance-nav="false">
+                <div class="quick-tile-icon tile-red">🛡️</div>
+                <strong>Alerjen &amp; Diyet Profili</strong>
+                <span>14 alerjen, glüten, laktoz ve özel kaçınılan içerik uyarısı</span>
+            </a>
+            <a class="quick-tile" href="/travel" data-enhance-nav="false">
+                <div class="quick-tile-icon tile-blue">🗺️</div>
+                <strong>@Ui.T("travelTitle")</strong>
+                <span>OpenStreetMap üzerinden seçili şehirde helal etiketli mekanlar</span>
+            </a>
+            <a class="quick-tile" href="/community" data-enhance-nav="false">
+                <div class="quick-tile-icon tile-amber">👥</div>
+                <strong>Topluluk &amp; Oylama</strong>
+                <span>Kullanıcı deneyimleri, faydalı oy oranı ve rozet kartları</span>
+            </a>
+        </div>
     </section>
 
     <section class="catalog-section">
-        <h2>@Ui.T("realBarcode")</h2><p><a href="/ingredients">@Ui.T("manualIngredients")</a></p>
-        <p class="ingredients">@Ui.T("offDescription")</p>
-        <form method="get" action="/off" class="search-box">
-            <input dir="ltr" name="barcode" aria-label="@Ui.T("sourceBarcodeAria")" inputmode="numeric" maxlength="14" placeholder="@Ui.T("barcodeHint")" />
-            <button type="submit" class="search-button">@Ui.T("lookupBarcode")</button>
-        </form>
-    </section>
-    <section class="catalog-section">
         <div class="section-heading">
             <div><div class="section-kicker">@Ui.T("explore")</div><h2>@Ui.T("browse")</h2></div>
-            <div class="tabs" role="tablist"><button class="@(showProducts ? "active" : "")" @onclick="ShowProducts">@Ui.T("packaged")</button><button class="@(!showProducts ? "active" : "")" @onclick="ShowRestaurants">@Ui.T("restaurantDishes")</button></div>
+            <div class="tabs" role="tablist">
+                <button class="@(showProducts ? "active" : "")" @onclick="ShowProducts">📦 @Ui.T("packaged")</button>
+                <button class="@(!showProducts ? "active" : "")" @onclick="ShowRestaurants">🍽️ @Ui.T("restaurantDishes")</button>
+            </div>
         </div>
 
         @if (showProducts)
@@ -59,13 +113,19 @@
             <div class="card-grid">
                 @foreach (var product in products)
                 {
+                    var statusCss = ProductStatusCss(product.Assessment);
                     <article class="info-card">
-                        <div class="card-top"><div class="product-icon">@(product.Name.StartsWith("Örnek Sütlü") ? "▧" : product.Name.StartsWith("Örnek Çilek") ? "◉" : "◇")</div><span class="status status-review">@product.Assessment</span></div>
-                        <div class="product-brand">@product.Brand</div><h3 dir="auto">@product.Name</h3>
+                        <div class="card-top">
+                            <div class="product-icon">@(product.Name.Contains("Çikolata", StringComparison.OrdinalIgnoreCase) ? "🍫" : product.Name.Contains("Yoğurt", StringComparison.OrdinalIgnoreCase) ? "🥛" : "🍘")</div>
+                            <span class="status @statusCss">@product.Assessment</span>
+                        </div>
+                        <div class="product-brand">@product.Brand</div>
+                        <h3 dir="auto">@product.Name</h3>
                         <p dir="auto" class="ingredients">@product.Ingredients</p>
                         <div class="card-note"><span>ⓘ</span> @product.Note</div>
                         <div class="card-source">@Ui.T("sourceStatus") <strong dir="auto">@product.Source</strong></div>
-<div class="card-source">@product.Category · @(product.CountryCode == "" ? Ui.T("countryUnspecified") : product.CountryCode) · @(product.IsDemo ? "DEMO" : Ui.T("catalogRecord"))</div><a href="@($"/products/{product.Id}")">@Ui.T("details")</a>
+                        <div class="card-source">@product.Category · @(product.CountryCode == "" ? Ui.T("countryUnspecified") : product.CountryCode) · @(product.IsDemo ? "DEMO" : Ui.T("catalogRecord"))</div>
+                        <a class="card-detail-btn" href="@($"/products/{product.Id}")">@Ui.T("details") →</a>
                     </article>
                 }
             </div>
@@ -78,11 +138,17 @@
                 @foreach (var restaurant in restaurants)
                 {
                     <article class="info-card restaurant-card">
-                        <div class="card-top"><div class="product-icon restaurant-icon">⌂</div><span class="status status-review">@Ui.T("askBusiness")</span></div>
-                        <div class="product-brand">@restaurant.Name</div><h3 dir="auto">@restaurant.Dish</h3><p class="ingredients">@(restaurant.IsDemo ? Ui.T("demoBusiness") : Ui.T("sourceUnverified")) · @(restaurant.City.Length == 0 ? Ui.T("cityUnspecified") : restaurant.City) · @restaurant.Branch</p>
+                        <div class="card-top">
+                            <div class="product-icon restaurant-icon">🍽️</div>
+                            <span class="status status-review">⚠ @Ui.T("askBusiness")</span>
+                        </div>
+                        <div class="product-brand">@restaurant.Name</div>
+                        <h3 dir="auto">@restaurant.Dish</h3>
+                        <p class="ingredients">@(restaurant.IsDemo ? Ui.T("demoBusiness") : Ui.T("sourceUnverified")) · @(restaurant.City.Length == 0 ? Ui.T("cityUnspecified") : restaurant.City) · @restaurant.Branch</p>
                         <p class="ingredients">@restaurant.PossibleIngredients</p>
                         <div class="card-note"><span>?</span> @Ui.T("questions") @restaurant.Questions</div>
-                        <div class="card-source">@Ui.T("source") <strong>@restaurant.InformationSource</strong></div><a href="@($"/restaurants/{restaurant.Id}")">@Ui.T("dishDetails")</a>
+                        <div class="card-source">@Ui.T("source") <strong>@restaurant.InformationSource</strong></div>
+                        <a class="card-detail-btn" href="@($"/restaurants/{restaurant.Id}")">@Ui.T("dishDetails") →</a>
                     </article>
                 }
             </div>
@@ -91,7 +157,7 @@
     </section>
 
     <footer class="disclaimer"><span>ⓘ</span><p><strong>@Ui.T("infoNote")</strong> — @Ui.T("homeDisclaimer")</p></footer>
-    <footer class="site-footer"><span>helalmi? <span class="brand-dot">·</span> @Ui.T("withSources")</span><span>@Ui.T("footer")</span></footer>
+    <footer class="site-footer"><span>Helal Rehber <span class="brand-dot">·</span> @Ui.T("withSources")</span><span>@Ui.T("footer")</span></footer>
 </main>
 
 @code {
@@ -127,4 +193,14 @@
     private async Task QuickSearch(string term) { query = term; showProducts = true; await Search(); }
     private async Task ShowProducts() { showProducts = true; await Search(); }
     private async Task ShowRestaurants() { showProducts = false; await Search(); }
+
+    private static string ProductStatusCss(string assessment)
+    {
+        var text = (assessment ?? "").ToLowerInvariant();
+        if (text.Contains("uygun değil") || text.Contains("kısıtlı") || text.Contains("haram"))
+            return "status-restricted";
+        if (text.Contains("risk bulunmadı") || text == "uygun")
+            return "status-safe";
+        return "status-review";
+    }
 }
