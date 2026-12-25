@@ -31,10 +31,10 @@ public sealed class OcrPage : ContentPage
     {
         FlowDirection = Ui.Direction;
         Title = Ui.T("ocrTitle");
-        BackgroundColor = Color.FromArgb("#F7F9F8");
+        BackgroundColor = Color.FromArgb("#F2F6F3");
         mode.SelectedIndex = selectedMode;
 
-        var stack = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 14, FlowDirection = Ui.Direction };
+        var stack = new VerticalStackLayout { Padding = new Thickness(18, 16, 18, 28), Spacing = 15, FlowDirection = Ui.Direction, MaximumWidthRequest = 760, HorizontalOptions = LayoutOptions.Center };
 
         // 3-Step Stepper (matches Etiket Fotoğrafı / OCR mockup!)
         var stepper = new Grid
@@ -235,6 +235,10 @@ public sealed class OcrPage : ContentPage
             preview.Source = ImageSource.FromStream(() => new MemoryStream(data, writable: false));
             preview.IsVisible = true;
             text.Text = recognized;
+            // OCR metninin dilini otomatik tahmin et (örn: İngilizce menüde otomatik English seçilir)
+            var guessedLang = MenuAnalyzer.GuessLanguageIndex(recognized);
+            if (guessedLang >= 0 && guessedLang < language.ItemsSource.Count)
+                language.SelectedIndex = guessedLang;
             HighlightStep(2);
             status.Text = Ui.T("readDone") + (useContrast ? "\n" + Ui.T("ocrContrastUsed") : "");
         }
@@ -259,32 +263,45 @@ public sealed class OcrPage : ContentPage
             SetBusy(true);
             try
             {
+                // 1. ÖNCE HELAL / HARAM / ŞÜPHELİ MENÜ ANALİZİ (EN ÜSTTE VE BELİRGİN!)
+                var menuAnalysis = MenuAnalyzer.Analyze(text.Text);
+                AppendMenuAnalysisCards(results, menuAnalysis);
+
+                // 2. SONRA KİŞİSEL ALERJEN & DİYET UYARILARI
                 await DeviceFoodPreferences.AppendAsync(this, results, text.Text, Language);
                 lifetime.Token.ThrowIfCancellationRequested();
-                var qStack = new VerticalStackLayout { Spacing = 8 };
-                qStack.Add(new Label { Text = "İŞLETMEYE NE SORAYIM?", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#5E7168") });
+
+                // 3. İŞLETMEYE SORULACAK SORULAR + 10 DİLDE SESLENDİRME KARTI
+                var qStack = new VerticalStackLayout { Spacing = 10 };
+                qStack.Add(new Label { Text = "💬 İŞLETMEYE NE SORAYIM?", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0A7A3A") });
                 qStack.Add(new Label { Text = Ui.T("menuQuestionsTurkishNote"), FontSize = 12, TextColor = Color.FromArgb("#6B7B74") });
-                qStack.Add(new Label { Text = MenuQuestions.Prepare(text.Text, Language), FontSize = 14, TextColor = Color.FromArgb("#18241F") });
+                qStack.Add(new Label { Text = MenuQuestions.Prepare(text.Text, Language), FontSize = 14, LineHeight = 1.4, TextColor = Color.FromArgb("#15241E") });
                 var cardsButton = new Button
                 {
                     Text = "🔊 " + Ui.T("ocrQuestionCardsButton"),
-                    BackgroundColor = Color.FromArgb("#EAF2FD"),
-                    TextColor = Color.FromArgb("#1D5ED6"),
+                    BackgroundColor = Color.FromArgb("#0EA84B"),
+                    TextColor = Colors.White,
                     FontAttributes = FontAttributes.Bold,
-                    CornerRadius = 10
+                    FontSize = 14,
+                    CornerRadius = 12,
+                    Padding = new Thickness(14, 12)
                 };
                 cardsButton.Clicked += async (_, _) => await Navigation.PushAsync(new QuestionCardsPage());
                 qStack.Add(cardsButton);
                 results.Add(new Border
                 {
-                    Padding = 16,
+                    Padding = 18,
                     BackgroundColor = Colors.White,
-                    Stroke = Color.FromArgb("#E5ECE8"),
-                    StrokeThickness = 1,
-                    StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                    StrokeThickness = 0,
+                    StrokeShape = new RoundRectangle { CornerRadius = 20 },
+                    Shadow = new Shadow { Brush = Color.FromArgb("#0D291C"), Offset = new Point(0, 4), Radius = 12, Opacity = 0.08f },
                     Content = qStack
                 });
-                status.Text = Ui.T("ocrQuestionsReady");
+                status.Text = menuAnalysis.Restricted.Count > 0
+                    ? $"⛔ Menüde {menuAnalysis.Restricted.Count} haram/kısıtlı ifade tespit edildi!"
+                    : menuAnalysis.Uncertain.Count > 0
+                        ? $"⚠ Menüde {menuAnalysis.Uncertain.Count} şüpheli/sorulması gereken satır bulundu."
+                        : Ui.T("ocrQuestionsReady");
             }
             catch (OperationCanceledException) { }
             finally { SetBusy(false); }
@@ -295,8 +312,7 @@ public sealed class OcrPage : ContentPage
         SetBusy(true);
         try
         {
-            await DeviceFoodPreferences.AppendAsync(this, results, text.Text, Language);
-            token.ThrowIfCancellationRequested();
+            // Paketli üründe de ÖNCE Helal/Haram içerik analizi, SONRA kişisel alerjenler!
             using var response = await client.PostAsJsonAsync("api/ingredients/assess", new { Ingredients = text.Text, Language }, token);
             response.EnsureSuccessStatusCode();
             var assessment = await response.Content.ReadFromJsonAsync<Assessment>(cancellationToken: token);
@@ -313,17 +329,17 @@ public sealed class OcrPage : ContentPage
 
             results.Add(new Border
             {
-                Padding = 15,
+                Padding = 16,
                 BackgroundColor = Color.FromArgb(bg),
                 Stroke = Color.FromArgb(stroke),
-                StrokeThickness = 1.2,
-                StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                StrokeThickness = 1.5,
+                StrokeShape = new RoundRectangle { CornerRadius = 18 },
                 Content = new VerticalStackLayout
                 {
                     Spacing = 6,
                     Children =
                     {
-                        new Label { Text = $"{icon} {assessment.Status}", FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(fg) },
+                        new Label { Text = $"{icon} {assessment.Status}", FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(fg) },
                         new Label { Text = assessment.Summary, FontSize = 13, TextColor = Color.FromArgb("#243B35") },
                         new Label { Text = assessment.Coverage, FontSize = 11, TextColor = Color.FromArgb("#5E7168") }
                     }
@@ -332,25 +348,36 @@ public sealed class OcrPage : ContentPage
 
             foreach (var finding in assessment.Findings ?? [])
             {
+                var isRestricted = finding.Severity == "restricted";
                 results.Add(new Border
                 {
-                    Padding = 14,
+                    Padding = 15,
                     BackgroundColor = Colors.White,
-                    Stroke = Color.FromArgb("#E5ECE8"),
-                    StrokeThickness = 1,
-                    StrokeShape = new RoundRectangle { CornerRadius = 14 },
+                    Stroke = Color.FromArgb(isRestricted ? "#F3BDBD" : "#E5ECE8"),
+                    StrokeThickness = isRestricted ? 1.5 : 1,
+                    StrokeShape = new RoundRectangle { CornerRadius = 16 },
                     Content = new VerticalStackLayout
                     {
-                        Spacing = 4,
+                        Spacing = 5,
                         Children =
                         {
-                            new Label { Text = $"{finding.Ingredient} · {finding.MatchedText}", FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#18241F") },
+                            new Label
+                            {
+                                Text = (isRestricted ? "⛔ HARAM / KISITLI · " : "⚠ ŞÜPHELİ · ") + $"{finding.Ingredient} ({finding.MatchedText})",
+                                FontSize = 14,
+                                FontAttributes = FontAttributes.Bold,
+                                TextColor = Color.FromArgb(isRestricted ? "#B91C1C" : "#9A5B0E")
+                            },
                             new Label { Text = finding.Reason, FontSize = 13, TextColor = Color.FromArgb("#4B5C54") },
                             new Label { Text = $"{Ui.T("ocrSourceLabel")}: {finding.SourceTitle}", FontSize = 11, TextColor = Color.FromArgb("#0F8A43") }
                         }
                     }
                 });
             }
+
+            // Kişisel alerjenler Helal/Haram bulgularının hemen altında
+            await DeviceFoodPreferences.AppendAsync(this, results, text.Text, Language);
+            token.ThrowIfCancellationRequested();
 
             // Offline E-Code glossary quick links for any E-codes detected in the OCR text
             var mentioned = ECodeCatalog.ExtractMentionedCodes(text.Text);
@@ -384,6 +411,161 @@ public sealed class OcrPage : ContentPage
         finally { SetBusy(false); }
     }
 
+    // ========================================================================
+    // Menü Helal / Haram / Şüpheli Görsel Analiz Kartları (Hem OCR hem Elle Giriş)
+    // ========================================================================
+    internal static void AppendMenuAnalysisCards(VerticalStackLayout target, MenuAnalysisResult analysis)
+    {
+        var hasRestricted = analysis.Restricted.Count > 0;
+        var hasUncertain = analysis.Uncertain.Count > 0;
+
+        // 1. Üst Özet Durum Kartı (Kırmızı / Sarı / Yeşil)
+        var (bannerBg, bannerStroke, bannerFg, iconBg, iconSymbol, headline, summaryText) = hasRestricted
+            ? ("#FDECEC", "#F0A8A8", "#991B1B", "#DC2626", "⛔",
+               "HARAM / KISITLI İÇERİK TESPİT EDİLDİ",
+               $"Menüde domuz türevi, alkol veya kısıtlı katkı geçen {analysis.Restricted.Count} yemek/satır bulundu. Kırmızı etiketli ürünlerden kaçının.")
+            : hasUncertain
+                ? ("#FEF6E4", "#EBD08E", "#8A4F08", "#D97706", "⚠",
+                   "ŞÜPHELİ / İŞLETMEYE SORULACAK YEMEKLER VAR",
+                   $"Bariz domuz/alkol ifadesi görülmedi ancak et, kesim, jelatin veya sos teyidi gereken {analysis.Uncertain.Count} satır bulundu.")
+                : ("#E8F7EE", "#AEE0C1", "#0B5D2F", "#0EA84B", "✓",
+                   "MENÜ METNİNDE KISITLI İFADE RASTLANMADI",
+                   "Okunan satırlarda domuz veya alkol ifadesi görülmedi. Yine de gizli sos, et suyu ve ortak ızgara/yağ için işletmeye danışın.");
+
+        var heroGrid = new Grid { ColumnDefinitions = [new ColumnDefinition(new GridLength(44)), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 12 };
+        heroGrid.Add(new Border
+        {
+            WidthRequest = 44,
+            HeightRequest = 44,
+            StrokeThickness = 0,
+            BackgroundColor = Color.FromArgb(iconBg),
+            StrokeShape = new RoundRectangle { CornerRadius = 22 },
+            VerticalOptions = LayoutOptions.Start,
+            Content = new Label { Text = iconSymbol, FontSize = 20, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, HorizontalTextAlignment = TextAlignment.Center, VerticalTextAlignment = TextAlignment.Center }
+        }, 0, 0);
+
+        var heroInfo = new VerticalStackLayout { Spacing = 6 };
+        heroInfo.Add(new Label { Text = headline, FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(bannerFg) });
+        heroInfo.Add(new Label { Text = summaryText, FontSize = 13, LineHeight = 1.35, TextColor = Color.FromArgb("#26352E") });
+
+        // Sayı rozetleri (Kırmızı / Sarı / Yeşil)
+        var counts = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        Border CountPill(string txt, string bg, string fg) => new()
+        {
+            Padding = new Thickness(10, 4),
+            Margin = new Thickness(0, 4, 6, 0),
+            BackgroundColor = Color.FromArgb(bg),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 99 },
+            Content = new Label { Text = txt, FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(fg) }
+        };
+        counts.Add(CountPill($"⛔ {analysis.Restricted.Count} Haram / Kısıtlı", "#FFFFFFDD", "#B91C1C"));
+        counts.Add(CountPill($"⚠ {analysis.Uncertain.Count} Şüpheli / Sor", "#FFFFFFDD", "#9A5B0E"));
+        counts.Add(CountPill($"✓ {analysis.ClearLines.Count} Risk İfadesi Yok", "#FFFFFFDD", "#0F8A43"));
+        heroInfo.Add(counts);
+        heroGrid.Add(heroInfo, 1, 0);
+
+        target.Add(new Border
+        {
+            Padding = 16,
+            BackgroundColor = Color.FromArgb(bannerBg),
+            Stroke = Color.FromArgb(bannerStroke),
+            StrokeThickness = 1.5,
+            StrokeShape = new RoundRectangle { CornerRadius = 20 },
+            Content = heroGrid
+        });
+
+        // 2. KIRMIZI KARTLAR — BARİZ HARAM / KISITLI YEMEKLER
+        if (analysis.Restricted.Count > 0)
+        {
+            target.Add(new Label { Text = $"⛔ HARAM / KISITLI BULUNANLAR ({analysis.Restricted.Count})", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#B91C1C"), Margin = new Thickness(4, 4, 0, -4) });
+            foreach (var item in analysis.Restricted)
+                target.Add(MenuFindingCard(item, true));
+        }
+
+        // 3. SARI KARTLAR — ŞÜPHELİ / KESİM & SOS SORULACAKLAR
+        if (analysis.Uncertain.Count > 0)
+        {
+            target.Add(new Label { Text = $"⚠ ŞÜPHELİ · İŞLETMEYE SORULACAKLAR ({analysis.Uncertain.Count})", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#9A5B0E"), Margin = new Thickness(4, 6, 0, -4) });
+            foreach (var item in analysis.Uncertain)
+                target.Add(MenuFindingCard(item, false));
+        }
+
+        // 4. YEŞİL ÖZET KARTI — METİNDE RİSKLİ İFADE RASTLANMAYANLAR
+        if (analysis.ClearLines.Count > 0)
+        {
+            var clearStack = new VerticalStackLayout { Spacing = 6 };
+            clearStack.Add(new Label { Text = $"✓ RİSKLİ İFADE RASTLANMAYAN SATIRLAR ({analysis.ClearLines.Count})", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#0F8A43") });
+            foreach (var line in analysis.ClearLines.Take(12))
+                clearStack.Add(new Label { Text = "• " + line, FontSize = 13, TextColor = Color.FromArgb("#243B35") });
+            if (analysis.ClearLines.Count > 12)
+                clearStack.Add(new Label { Text = $"+ {analysis.ClearLines.Count - 12} satır daha...", FontSize = 12, TextColor = Color.FromArgb("#5E7168") });
+            clearStack.Add(new Label { Text = "ⓘ Metinde domuz/alkol/et kelimesi geçmese de gizli sos, et suyu ve ortak ızgara için işletmeden teyit alın.", FontSize = 11, TextColor = Color.FromArgb("#5E7168"), Margin = new Thickness(0, 4, 0, 0) });
+
+            target.Add(new Border
+            {
+                Padding = 16,
+                BackgroundColor = Color.FromArgb("#F3FBF6"),
+                Stroke = Color.FromArgb("#BCE6CC"),
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 18 },
+                Content = clearStack
+            });
+        }
+    }
+
+    private static Border MenuFindingCard(MenuLineFinding item, bool isRestricted)
+    {
+        var pillBg = isRestricted ? "#DC2626" : "#FEF3C7";
+        var pillFg = isRestricted ? "#FFFFFF" : "#92400E";
+        var pillText = isRestricted ? "⛔ HARAM / KISITLI" : "⚠ ŞÜPHELİ · SOR";
+        var borderStroke = isRestricted ? "#F3BDBD" : "#EFE0B2";
+
+        var stack = new VerticalStackLayout { Spacing = 6 };
+        var topRow = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Star)], ColumnSpacing = 8 };
+        topRow.Add(new Border
+        {
+            Padding = new Thickness(10, 4),
+            BackgroundColor = Color.FromArgb(pillBg),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 99 },
+            Content = new Label { Text = pillText, FontSize = 11, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(pillFg) }
+        }, 0, 0);
+        topRow.Add(new Label
+        {
+            Text = item.CategoryLabel,
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = Color.FromArgb(isRestricted ? "#B91C1C" : "#9A5B0E"),
+            VerticalTextAlignment = TextAlignment.Center,
+            HorizontalTextAlignment = TextAlignment.End
+        }, 1, 0);
+        stack.Add(topRow);
+
+        stack.Add(new Label { Text = item.Line, FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb("#15241E") });
+        stack.Add(new Border
+        {
+            Padding = new Thickness(10, 5),
+            BackgroundColor = Color.FromArgb(isRestricted ? "#FFF5F5" : "#FFFBEB"),
+            StrokeThickness = 0,
+            HorizontalOptions = LayoutOptions.Start,
+            StrokeShape = new RoundRectangle { CornerRadius = 8 },
+            Content = new Label { Text = $"Tespit edilen: {item.MatchedTerms}", FontSize = 12, FontAttributes = FontAttributes.Bold, TextColor = Color.FromArgb(isRestricted ? "#B91C1C" : "#B45309") }
+        });
+        stack.Add(new Label { Text = item.Reason, FontSize = 12, TextColor = Color.FromArgb("#4B5C54") });
+
+        return new Border
+        {
+            Padding = 16,
+            BackgroundColor = Colors.White,
+            Stroke = Color.FromArgb(borderStroke),
+            StrokeThickness = isRestricted ? 1.5 : 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 18 },
+            Shadow = new Shadow { Brush = Color.FromArgb("#0D291C"), Offset = new Point(0, 3), Radius = 10, Opacity = 0.06f },
+            Content = stack
+        };
+    }
+
     private sealed class Assessment
     {
         public string Status { get; set; } = "";
@@ -398,6 +580,7 @@ public sealed class OcrPage : ContentPage
     {
         public string Ingredient { get; set; } = "";
         public string MatchedText { get; set; } = "";
+        public string Severity { get; set; } = "";
         public string Reason { get; set; } = "";
         public string SourceTitle { get; set; } = "";
         public string SourceUrl { get; set; } = "";

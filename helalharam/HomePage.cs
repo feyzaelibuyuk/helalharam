@@ -280,6 +280,7 @@ public sealed class HomePage : TabbedPage
                 menuAllergens.Clear();
                 if (value.Length == 0) { output.Text = Ui.T("menuEnterText"); return; }
                 var selectedSource = sourceLanguage.SelectedIndex >= 0 ? sourceLanguages[sourceLanguage.SelectedIndex].Code : "other";
+                OcrPage.AppendMenuAnalysisCards(menuAllergens, MenuAnalyzer.Analyze(value));
                 await DeviceFoodPreferences.AppendAsync(this, menuAllergens, value, selectedSource);
                 var suggestions = MenuQuestions.Prepare(value, selectedSource);
                 output.Text = Ui.T("menuQuestionsTurkishNote") + "\n\n" + suggestions;
