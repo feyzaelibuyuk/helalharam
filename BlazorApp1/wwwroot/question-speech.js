@@ -10,7 +10,11 @@ function stop() {
     if (supported) window.speechSynthesis.cancel();
 }
 function voiceFor(language) {
-    return window.speechSynthesis.getVoices().find(v => v.localService === true && v.lang.toLowerCase().replaceAll('_', '-').split('-')[0] === language);
+    const matches = window.speechSynthesis.getVoices().filter(
+        v => v.lang.toLowerCase().replaceAll('_', '-').split('-')[0] === language
+    );
+    // Önce cihazdaki çevrimdışı yerel sesi seç; yoksa tarayıcının (Chrome/Edge) ilgili dil sesine geç.
+    return matches.find(v => v.localService === true) || matches[0] || null;
 }
 document.addEventListener('click', event => {
     if (event.target.closest?.('a[href]')) stop();
