@@ -8,22 +8,25 @@ public static class CatalogSetup
 {
     public static async Task InitializeAsync(AppDbContext db)
     {
-        // EnsureCreated mevcut veritabanına yeni tablo eklemez. Bu eklemeli geçiş
-        // Products/Restaurants tablolarını ve kullanıcının kayıtlarını değiştirmez.
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE TABLE IF NOT EXISTS "ProductMetadata" (
-                "ProductId" INTEGER NOT NULL PRIMARY KEY,
-                "Category" TEXT NOT NULL DEFAULT '',
-                "CountryCode" TEXT NOT NULL DEFAULT '',
-                "IngredientsLanguage" TEXT NOT NULL DEFAULT '',
-                "OriginalIngredients" TEXT NOT NULL DEFAULT '',
-                "SourceUrl" TEXT NOT NULL DEFAULT '',
-                "LastCheckedUtc" TEXT NULL,
-                "IsVerified" INTEGER NOT NULL DEFAULT 0,
-                "IsDemo" INTEGER NOT NULL DEFAULT 0,
-                FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE
-            );
-            """);
+        // SQL Server kullanıldığında tüm 12 tablo EnsureCreatedAsync ile otomatik oluşur.
+        // SQLite'ta ise önceden var olan .db dosyasına yeni tablo eklemek için aşağıdaki sorgu çalışır.
+        if (db.Database.IsSqlite())
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TABLE IF NOT EXISTS "ProductMetadata" (
+                    "ProductId" INTEGER NOT NULL PRIMARY KEY,
+                    "Category" TEXT NOT NULL DEFAULT '',
+                    "CountryCode" TEXT NOT NULL DEFAULT '',
+                    "IngredientsLanguage" TEXT NOT NULL DEFAULT '',
+                    "OriginalIngredients" TEXT NOT NULL DEFAULT '',
+                    "SourceUrl" TEXT NOT NULL DEFAULT '',
+                    "LastCheckedUtc" TEXT NULL,
+                    "IsVerified" INTEGER NOT NULL DEFAULT 0,
+                    "IsDemo" INTEGER NOT NULL DEFAULT 0,
+                    FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE CASCADE
+                );
+                """);
+        }
         const string source = "Demo kayıt; üretici bilgisiyle doğrulanmadı.";
         var demoDefinitions = new[]
         {
@@ -60,11 +63,16 @@ public static class CatalogSetup
     }
 }
 
+// ============================================================================
+// Ürün Kataloğu Servisi (Veritabanı Sorgulama ve Alternatif Öneri Mantığı)
+// OOP Soyutlama & DI: Somut bağlantı yerine IDbContextFactory<AppDbContext> arayüzünü alır.
+// ============================================================================
 public sealed class ProductCatalog(IDbContextFactory<AppDbContext> factory)
 {
     public static bool ValidCountry(string? country) => string.IsNullOrWhiteSpace(country) ||
         (country.Trim().Length == 2 && country.Trim().All(c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z'));
 
+    // SQL LEFT JOIN karşılığı: Products tablosunu ProductMetadata tablosuyla birleştirir.
     private static IQueryable<ProductRecord> Records(AppDbContext db) =>
         from p in db.Products.AsNoTracking()
         join info in db.ProductMetadata.AsNoTracking() on p.Id equals info.ProductId into metadata
@@ -92,6 +100,7 @@ public sealed class ProductCatalog(IDbContextFactory<AppDbContext> factory)
         return await records.OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync();
     }
 
+    // Ürün detayı + aynı kategori ve ülkedeki en fazla 5 alternatif ürünü getirir.
     public async Task<ProductDetail?> GetDetailAsync(int id)
     {
         await using var db = await factory.CreateDbContextAsync();

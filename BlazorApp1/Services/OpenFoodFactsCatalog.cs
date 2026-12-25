@@ -11,10 +11,17 @@ public sealed record OffProduct(string Barcode, string Name, string Brand, strin
 { public string[] Allergens {get;init;}=[]; public string[] Traces {get;init;}=[]; }
 public sealed record OffResult(string Status, OffProduct? Product, string Message, bool FromCache = false);
 
+// ============================================================================
+// Dış API Entegrasyonu #1: Open Food Facts Barkod Sorgulama Servisi
+// - OOP Soyutlama & DI: IHttpClientFactory ve IMemoryCache arayüzlerini dışarıdan alır.
+// - OOP Kapsülleme: İstek sınırlama kuyruğu (requests) ve eşzamanlılık kilidi (gate) private tutulur.
+// - Gerçek barkodları https://world.openfoodfacts.org/api/v3.6/product/{barcode}.json üzerinden çeker,
+//   JSON yanıtını ayrıştırır ve IngredientEvaluator ile helal/E-kod ön analizinden geçirir.
+// ============================================================================
 public sealed class OpenFoodFactsCatalog(IHttpClientFactory clients, IMemoryCache cache, CertificateRegistry? certificates = null)
 {
-    private readonly SemaphoreSlim gate = new(1, 1);
-    private readonly Queue<DateTimeOffset> requests = new();
+    private readonly SemaphoreSlim gate = new(1, 1);        // Eşzamanlı dış API çağrılarını sıraya sokar
+    private readonly Queue<DateTimeOffset> requests = new(); // Dakikada en fazla 15 istek sınırı (Rate Limit)
     public static bool ValidBarcode(string? code) => code is not null &&
         Regex.IsMatch(code, "\\A(?:[0-9]{8}|[0-9]{12}|[0-9]{13}|[0-9]{14})\\z");
 
@@ -33,6 +40,7 @@ public sealed class OpenFoodFactsCatalog(IHttpClientFactory clients, IMemoryCach
             while (requests.TryPeek(out var time) && time <= now.AddMinutes(-1)) requests.Dequeue();
             if (requests.Count >= 15) return new("rate_limited", null, "Sorgu sınırına ulaşıldı. Bir dakika sonra tekrar deneyin.");
             requests.Enqueue(now);
+            // Dış REST API'ye HTTP GET isteği gönderilir (sadece ihtiyaç duyulan alanlar istenir).
             var client = clients.CreateClient("OpenFoodFacts");
             const string fields = "code,product_name,brands,ingredients_text,allergens_tags,traces_tags,lang,countries_tags,categories_tags,labels_tags,image_front_url,last_modified_t";
             using var response = await client.GetAsync($"api/v3.6/product/{code}.json?fields={fields}", cancellationToken);

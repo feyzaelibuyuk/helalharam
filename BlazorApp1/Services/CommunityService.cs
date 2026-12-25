@@ -53,6 +53,7 @@ public sealed class CommunityService(IDbContextFactory<AppDbContext> factory,Adm
     private void Authorize(ClaimsPrincipal user){if(!access.IsCurrent(user))throw new UnauthorizedAccessException();}
     public static async Task InitializeAsync(AppDbContext db)
     {
+        if (!db.Database.IsSqlite()) return;
         await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS CommunityPosts (Id TEXT NOT NULL PRIMARY KEY,OwnerKey TEXT NOT NULL,Payload TEXT NOT NULL,Status TEXT NOT NULL,Revision INTEGER NOT NULL,CreatedUtc TEXT NOT NULL)");
         await db.Database.ExecuteSqlRawAsync("CREATE INDEX IF NOT EXISTS IX_CommunityPosts_Status_CreatedUtc ON CommunityPosts(Status,CreatedUtc)");
         await db.Database.ExecuteSqlRawAsync("CREATE TABLE IF NOT EXISTS CommunityVotes (PostId TEXT NOT NULL,OwnerKey TEXT NOT NULL,Value TEXT NOT NULL,PRIMARY KEY(PostId,OwnerKey),FOREIGN KEY(PostId) REFERENCES CommunityPosts(Id) ON DELETE RESTRICT)");

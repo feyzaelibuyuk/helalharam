@@ -3,8 +3,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlazorApp1.Data;
 
+// ============================================================================
+// Entity Framework Core Veritabanı Bağlamı (AppDbContext)
+// OOP Kalıtım (Inheritance): EF Core'un DbContext sınıfından miras alır.
+// Hem SQL Server (SSMS / HelalRehberDb) hem SQLite üzerinde 12 ilişkisel tabloyu yönetir.
+// ============================================================================
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+    // Her DbSet<T> özelliği veritabanında bir SQL tablosuna karşılık gelir:
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<ProductMetadata> ProductMetadata => Set<ProductMetadata>();
@@ -23,6 +29,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<CommunityPost> CommunityPosts=>Set<CommunityPost>();
     public DbSet<CommunityVote> CommunityVotes=>Set<CommunityVote>();
     public DbSet<CommunityDecision> CommunityDecisions=>Set<CommunityDecision>();
+
+    // OOP Polimorfizm (Override): Tablo adları, Birincil/Yabancı Anahtarlar (PK/FK),
+    // benzersiz indeksler ve eşzamanlılık (ConcurrencyToken) kuralları burada tanımlanır.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CommunityPost>().ToTable("CommunityPosts");

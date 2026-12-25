@@ -4,6 +4,13 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace helalharam;
 
+// ============================================================================
+// Mobil Ürün Analiz Ekranı (Open Food Facts Barkod Sonucu)
+// - OOP Kalıtım (Inheritance): MAUI ContentPage sınıfından miras alır.
+// - OOP Kapsülleme: HttpClient, barkod ve yükleme durumu private alanlarda tutulur.
+// - Backend'deki /api/off/products/{barcode} uç noktasını çağırır; dönen JSON verisini
+//   renkli risk kartı, kişisel alerjen uyarısı, E-kod rozetleri ve sertifika özeti olarak çizer.
+// ============================================================================
 public sealed class OffProductPage : ContentPage
 {
     private readonly HttpClient client;
@@ -26,6 +33,7 @@ public sealed class OffProductPage : ContentPage
         }));
     }
 
+    // OOP Polimorfizm (Override): Sayfa ekrana geldiğinde veriyi otomatik olarak API'den çeker.
     protected override async void OnAppearing()
     {
         base.OnAppearing();
@@ -49,6 +57,7 @@ public sealed class OffProductPage : ContentPage
         body.Add(Card(new Label { Text = Ui.T("offLoading"), FontSize = 15, TextColor = Color.FromArgb("#6B7B74") }));
         try
         {
+            // Backend REST API'ye HTTP GET isteği gönderilir ve JSON cevabı C# nesnesine dönüştürülür.
             using var response = await client.GetAsync($"api/off/products/{Uri.EscapeDataString(barcode)}");
             var result = await response.Content.ReadFromJsonAsync<Result>();
             body.Clear();

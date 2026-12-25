@@ -5,6 +5,12 @@ using HelalRehber.Shared;
 using Microsoft.Extensions.Caching.Memory;
 namespace BlazorApp1.Services;
 
+// ============================================================================
+// Dış API Entegrasyonu #2: OpenStreetMap / Overpass API Seyahat & Harita Servisi
+// - Kullanıcının seçtiği şehir/koordinat etrafındaki 3 km çapta "diet:halal=yes/only" etiketli
+//   işletmeleri Overpass API'den çeker, 30 dakika bellekte önbellekler (IMemoryCache).
+// - Konum gizliliği için koordinatlar yuvarlanır (TravelRules.Coarse).
+// ============================================================================
 public sealed class TravelCatalog(IWebHostEnvironment env,IHttpClientFactory clients,IConfiguration config,IMemoryCache cache)
 {
     private readonly SemaphoreSlim gate=new(1,1);

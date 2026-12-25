@@ -12,16 +12,19 @@ public sealed class RestaurantCatalog(IDbContextFactory<AppDbContext> factory)
 {
     public static async Task InitializeAsync(AppDbContext db)
     {
-        await db.Database.ExecuteSqlRawAsync("""
-            CREATE TABLE IF NOT EXISTS RestaurantMetadata (
-                RestaurantId INTEGER NOT NULL PRIMARY KEY,
-                CountryCode TEXT NOT NULL DEFAULT '', City TEXT NOT NULL DEFAULT '',
-                Branch TEXT NOT NULL DEFAULT '', Language TEXT NOT NULL DEFAULT 'tr',
-                ConfirmedIngredients TEXT NOT NULL DEFAULT '', IsDemo INTEGER NOT NULL DEFAULT 0,
-                LastCheckedUtc TEXT NULL,
-                FOREIGN KEY (RestaurantId) REFERENCES Restaurants(Id) ON DELETE CASCADE
-            )
-            """);
+        if (db.Database.IsSqlite())
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                CREATE TABLE IF NOT EXISTS RestaurantMetadata (
+                    RestaurantId INTEGER NOT NULL PRIMARY KEY,
+                    CountryCode TEXT NOT NULL DEFAULT '', City TEXT NOT NULL DEFAULT '',
+                    Branch TEXT NOT NULL DEFAULT '', Language TEXT NOT NULL DEFAULT 'tr',
+                    ConfirmedIngredients TEXT NOT NULL DEFAULT '', IsDemo INTEGER NOT NULL DEFAULT 0,
+                    LastCheckedUtc TEXT NULL,
+                    FOREIGN KEY (RestaurantId) REFERENCES Restaurants(Id) ON DELETE CASCADE
+                )
+                """);
+        }
         var demos = await db.Restaurants.Where(r => r.InformationSource == "Örnek kayıt; işletme tarafından doğrulanmadı." &&
             (r.Name == "Örnek Esnaf Lokantası" || r.Name == "Örnek Izgara Salonu")).ToListAsync();
         foreach (var demo in demos)

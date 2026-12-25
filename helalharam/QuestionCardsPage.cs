@@ -8,6 +8,13 @@ using AndroidTts = Android.Speech.Tts.TextToSpeech;
 
 namespace helalharam;
 
+// ============================================================================
+// Çok Dilli İşletme Soru Kartları & Seslendirme Ekranı (OOP Kalıtım: ContentPage)
+// - Restoran/açık yemeklerde garsona sorulabilecek 8 kritik soruyu 10 dilde sunar.
+// - Android tarafında yerel TextToSpeech motorunu kullanır; varsayılan Samsung TTS'te
+//   seçili dil yoksa otomatik olarak Google Konuşma Hizmetleri (com.google.android.tts) motoruna geçer.
+// - İç sınıflar (TtsInitListener, TtsUtteranceListener) arayüz uygulama ve kalıtım/override örneğidir.
+// ============================================================================
 public sealed class QuestionCardsPage : ContentPage
 {
     private readonly Picker language = new() { Title = Ui.T("questionCardsLanguage"), TextColor = Color.FromArgb("#18241F") };
@@ -488,12 +495,14 @@ public sealed class QuestionCardsPage : ContentPage
         return ok;
     }
 
+    // OOP Arayüz Uygulama (Interface Implementation): Android TTS motorunun hazır olma olayını dinler.
     private sealed class TtsInitListener(TaskCompletionSource<OperationResult> ready)
         : Java.Lang.Object, AndroidTts.IOnInitListener
     {
         public void OnInit(OperationResult status) => ready.TrySetResult(status);
     }
 
+    // OOP Kalıtım + Polimorfizm (Override): Seslendirmenin bitiş/hata/durma olaylarını yakalar.
     private sealed class TtsUtteranceListener(string expectedId, TaskCompletionSource<bool> done)
         : UtteranceProgressListener
     {

@@ -24,6 +24,7 @@ public sealed class CertificateEvidenceService(IDbContextFactory<AppDbContext> f
     private string Root { get { var path=Path.GetFullPath(UnsafeRoot);var web=Path.GetFullPath(env.WebRootPath??Path.Combine(env.ContentRootPath,"wwwroot")).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;if((path+Path.DirectorySeparatorChar).StartsWith(web,StringComparison.OrdinalIgnoreCase))throw new IOException("Private storage required.");return path; } }
     public static async Task InitializeAsync(AppDbContext db)
     {
+        if (!db.Database.IsSqlite()) return;
         await db.Database.ExecuteSqlRawAsync("""
         CREATE TABLE IF NOT EXISTS CertificateEvidence (
         Id TEXT NOT NULL PRIMARY KEY, Payload TEXT NOT NULL,Fingerprint TEXT NOT NULL,FileKey TEXT NOT NULL,FileName TEXT NOT NULL,Mime TEXT NOT NULL,

@@ -7,6 +7,13 @@ using ZXing.Net.Maui.Controls;
 
 namespace helalharam;
 
+// ============================================================================
+// Mobil Barkod Tarama Ekranı (OOP Kalıtım: ContentPage)
+// 3 farklı barkod okuma yöntemi sunar:
+// 1) Canlı kamera taraması (ZXing.Net.Maui — EAN-13/8, UPC-A/E, QR, Code128)
+// 2) Net otofokuslu fotoğraf çekip barkod çözme (ZXing Bitmap + ML Kit OCR + GS1 rakam doğrulaması)
+// 3) Elle barkod girişi → Backend /api/products/by-barcode ve /api/off/products/{barcode} sorgusu
+// ============================================================================
 public sealed class BarcodeScannerPage : ContentPage
 {
     private readonly HttpClient client;

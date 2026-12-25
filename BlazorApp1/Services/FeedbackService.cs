@@ -8,11 +8,13 @@ public sealed record FeedbackResult(int HttpStatus, string Message, Guid? Receip
 public sealed record FeedbackQueue(List<FeedbackSubmission> Items, int Total, int Page);
 public sealed class FeedbackService(IDbContextFactory<AppDbContext> factory, AdminAccess access)
 {
-    public static Task InitializeAsync(AppDbContext db) => db.Database.ExecuteSqlRawAsync("""
-        CREATE TABLE IF NOT EXISTS FeedbackSubmissions (
-        Id TEXT NOT NULL PRIMARY KEY, Category TEXT NOT NULL, Message TEXT NOT NULL,
-        Client TEXT NOT NULL, Version TEXT NOT NULL, CreatedUtc TEXT NOT NULL)
-        """);
+    public static Task InitializeAsync(AppDbContext db) => db.Database.IsSqlite()
+        ? db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS FeedbackSubmissions (
+            Id TEXT NOT NULL PRIMARY KEY, Category TEXT NOT NULL, Message TEXT NOT NULL,
+            Client TEXT NOT NULL, Version TEXT NOT NULL, CreatedUtc TEXT NOT NULL)
+            """)
+        : Task.CompletedTask;
     public async Task<FeedbackResult> SubmitAsync(FeedbackInput input, CancellationToken token = default)
     {
         var errors = FeedbackRules.Validate(input);

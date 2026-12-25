@@ -12,6 +12,14 @@ using BlazorApp1.Models;
 using BlazorApp1.Services;
 using Microsoft.EntityFrameworkCore;
 
+// ============================================================================
+// Helal Rehber — ASP.NET Core Blazor Web + Minimal REST API Başlangıç Dosyası
+// Bu dosya uygulamanın kalbidir:
+// 1) Veritabanı bağlantısı (SQL Server / SSMS veya yedek SQLite) burada kurulur.
+// 2) Bağımlılık Enjeksiyonu (Dependency Injection / OOP soyutlama) ile servisler kaydedilir.
+// 3) Dış API istemcileri (Open Food Facts, Overpass/OSM, Yerel OPUS Çeviri) tanımlanır.
+// 4) Hem Web hem Mobil (MAUI) uygulamanın kullandığı REST API uç noktaları (/api/...) haritalanır.
+// ============================================================================
 var builder = WebApplication.CreateBuilder(args);
 
 // Keep mutable data outside the deployment directory in production.
@@ -23,17 +31,27 @@ var dataDirectory = string.IsNullOrWhiteSpace(configuredDataPath)
     : Path.GetFullPath(configuredDataPath, builder.Environment.ContentRootPath);
 Directory.CreateDirectory(dataDirectory);
 var databasePath = Path.Combine(dataDirectory, "helalharam.db");
+var sqlServerConnection = builder.Configuration.GetConnectionString("SqlServer");
 var keysDirectory = Path.Combine(dataDirectory, "keys");
 Directory.CreateDirectory(keysDirectory);
 builder.Services.AddDataProtection().SetApplicationName("HelalRehber.Web")
     .PersistKeysToFileSystem(new DirectoryInfo(keysDirectory));
+// Veritabanı bağlantısı: appsettings içinde ConnectionStrings:SqlServer tanımlıysa SQL Server (SSMS / .\SQLEXPRESS) kullanılır,
+// tanımlı değilse (örneğin taşınabilir test ortamında) otomatik olarak yerel SQLite dosyasına geçilir.
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlite(new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString()));
+{
+    if (!string.IsNullOrWhiteSpace(sqlServerConnection))
+        options.UseSqlServer(sqlServerConnection);
+    else
+        options.UseSqlite(new SqliteConnectionStringBuilder { DataSource = databasePath }.ToString());
+});
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// --- BAĞIMLILIK ENJEKSİYONU (DEPENDENCY INJECTION) ---
+// Servisler somut sınıflara sıkı bağlanmadan DI konteynerine kaydedilir (Scoped / Singleton yaşam döngüleri).
 builder.Services.AddScoped<ProductCatalog>();
 builder.Services.AddScoped<RestaurantCatalog>();
 builder.Services.AddScoped<CorrectionService>();
@@ -41,7 +59,9 @@ builder.Services.AddScoped<FeedbackService>();
 builder.Services.AddScoped<WebUi>();
 builder.Services.AddSingleton<TranslationService>();
 builder.Services.AddSingleton<TravelCatalog>();
+// --- DIŞ API #2: OpenStreetMap / Overpass API (Yakındaki helal etiketli restoran araması) ---
 builder.Services.AddHttpClient("Overpass", client => { client.BaseAddress=new Uri(builder.Configuration["Maps:OverpassEndpoint"]??"https://overpass-api.de/api/interpreter");client.Timeout=TimeSpan.FromSeconds(45);client.DefaultRequestHeaders.UserAgent.ParseAdd("HelalRehber-StudentDemo/0.1"); }).ConfigurePrimaryHttpMessageHandler(()=>new HttpClientHandler {AllowAutoRedirect=false});
+// --- DIŞ/YEREL API #3: Python OPUS-MT Çeviri Mikroservisi (İçindekiler ve menü çevirisi) ---
 builder.Services.AddHttpClient("Translator", client => { client.BaseAddress = new Uri("http://127.0.0.1:5002/"); client.Timeout = TimeSpan.FromSeconds(120); }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 builder.Services.AddSingleton<AdminAccess>();
 builder.Services.AddScoped<ReviewService>();
@@ -102,6 +122,7 @@ builder.Services.AddRateLimiter(options => {
         : RateLimitPartition.GetNoLimiter("other-requests"));
 });
 builder.Services.AddMemoryCache();
+// --- DIŞ API #1: Open Food Facts API (Gerçek dünya barkod & içindekiler veritabanı) ---
 builder.Services.AddHttpClient("OpenFoodFacts", client =>
 {
     client.BaseAddress = new Uri("https://world.openfoodfacts.org/");
@@ -114,6 +135,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<BrowserFavorites>();
 var app = builder.Build();
 
+// --- VERİTABANI İLK KURULUMU VE ÖRNEK KAYITLAR (SEED DATA) ---
+// EnsureCreatedAsync, SQL Server (HelalRehberDb) veya SQLite üzerinde tüm tabloları otomatik oluşturur.
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
@@ -133,6 +156,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 }
 
 // Önceden oluşturulmuş demo kaydın eski yönlendirmesini güncelle.
+// --- VERİTABANI İLK KURULUMU VE ÖRNEK KAYITLAR (SEED DATA) ---
+// EnsureCreatedAsync, SQL Server (HelalRehberDb) veya SQLite üzerinde tüm tabloları otomatik oluşturur.
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
@@ -148,6 +173,8 @@ await using (var scope = app.Services.CreateAsyncScope())
         await db.SaveChangesAsync();
     }
 }
+// --- VERİTABANI İLK KURULUMU VE ÖRNEK KAYITLAR (SEED DATA) ---
+// EnsureCreatedAsync, SQL Server (HelalRehberDb) veya SQLite üzerinde tüm tabloları otomatik oluşturur.
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
@@ -253,6 +280,10 @@ app.MapPost("/favorites/{action}", async (string action, HttpContext context, IA
     return Results.Redirect(new FavoriteItem(kind, id, "", "").Url);
 });
 
+// ============================================================================
+// REST API UÇ NOKTALARI (Mobil MAUI Uygulaması ve Web İstemcisi Bu API'leri Çağırır)
+// ============================================================================
+// E-Kod sözlüğü arama ve risk seviyesine göre filtreleme API'si
 app.MapGet("/api/ecodes", (string? q, string? risk) => {
     var items = ECodeCatalog.Search(q, risk);
     return Results.Ok(new { Count = items.Count, Items = items });
@@ -279,6 +310,7 @@ app.MapPost("/api/corrections", async (CorrectionInput input, CorrectionService 
     return Results.Json(new { result.Message, result.Receipt }, statusCode: result.HttpStatus);
 }).RequireRateLimiting("correction-posts");
 
+// Yerel katalog ürünleri arama, barkodla bulma, içerik analizi ve Open Food Facts sorgusu
 app.MapGet("/api/products", async (ProductCatalog catalog, string? q, string? country) =>
     !ProductCatalog.ValidCountry(country) ? Results.BadRequest("İki harfli ülke kodu kullanın (TR, DE gibi).") :
     Results.Ok(await catalog.SearchAsync(q, country)));

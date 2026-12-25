@@ -20,6 +20,7 @@ public sealed class ReviewService(IDbContextFactory<AppDbContext> factory, Admin
     public static readonly string[] Statuses = ["pending", "needs_info", "accepted", "rejected"];
     public static async Task InitializeAsync(AppDbContext db)
     {
+        if (!db.Database.IsSqlite()) return;
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS CorrectionReviews (
                 Id TEXT NOT NULL PRIMARY KEY, SubmissionId TEXT NOT NULL, Revision INTEGER NOT NULL,

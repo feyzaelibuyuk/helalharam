@@ -8,13 +8,15 @@ namespace BlazorApp1.Services;
 public sealed record CorrectionResult(int HttpStatus, string Message, CorrectionReceipt? Receipt = null);
 public sealed class CorrectionService(IDbContextFactory<AppDbContext> factory, ProductCatalog products, RestaurantCatalog restaurants, OpenFoodFactsCatalog off)
 {
-    public static Task InitializeAsync(AppDbContext db) => db.Database.ExecuteSqlRawAsync("""
-        CREATE TABLE IF NOT EXISTS CorrectionSubmissions (
-            Id TEXT NOT NULL PRIMARY KEY, Kind TEXT NOT NULL, TargetId TEXT NOT NULL,
-            TargetName TEXT NOT NULL, Field TEXT NOT NULL, Suggestion TEXT NOT NULL,
-            SourceUrl TEXT NOT NULL, Status TEXT NOT NULL DEFAULT 'pending', CreatedUtc TEXT NOT NULL
-        )
-        """);
+    public static Task InitializeAsync(AppDbContext db) => db.Database.IsSqlite()
+        ? db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS CorrectionSubmissions (
+                Id TEXT NOT NULL PRIMARY KEY, Kind TEXT NOT NULL, TargetId TEXT NOT NULL,
+                TargetName TEXT NOT NULL, Field TEXT NOT NULL, Suggestion TEXT NOT NULL,
+                SourceUrl TEXT NOT NULL, Status TEXT NOT NULL DEFAULT 'pending', CreatedUtc TEXT NOT NULL
+            )
+            """)
+        : Task.CompletedTask;
     public async Task<string?> TargetNameAsync(string kind, string id, CancellationToken token = default)
     {
         if (!CorrectionRules.ValidTarget(kind, id)) return null;

@@ -4,12 +4,19 @@ using System.Text.RegularExpressions;
 
 namespace BlazorApp1.Services;
 
+// Değişmez (Immutable) veri taşıma nesneleri (C# record — DTO katmanı)
 public sealed record IngredientFinding(string RuleId, string Ingredient, string MatchedText,
     string Severity, string Reason, string SourceTitle, string SourceUrl);
 public sealed record IngredientAssessment(string Status, string Summary, string RuleVersion,
     string Profile, bool LanguageSupported, string Coverage, List<IngredientFinding> Findings);
 public sealed record IngredientInput(string? Ingredients, string? Language);
 
+// ============================================================================
+// İçindekiler Kural Motoru (IngredientEvaluator)
+// Etiket metnini normalize eder (Türkçe/Avrupa aksanlarını temizler), 14 Regex kuralı
+// (domuz türevi, E120 karmin, E441 jelatin, E471, E422, E920, etanol vb.) ile tarar.
+// Ayrıca "içermez / without / free" gibi olumsuzlama ifadelerini ve "eser miktarda" uyarılarını ayırır.
+// ============================================================================
 public static class IngredientEvaluator
 {
     public const string Version = "helal-source-check/1.1";

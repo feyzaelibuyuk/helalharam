@@ -1,11 +1,18 @@
 namespace helalharam;
 
+// ============================================================================
+// Mobil Uygulamanın Backend REST API Bağlantı Yapılandırması (OOP Kapsülleme)
+// - Fiziksel Android tablette USB kablo (adb reverse) üzerinden http://127.0.0.1:5088/ adresine,
+// - Android Emülatör'de ise bilgisayarın yerel sunucusu olan http://10.0.2.2:5088/ adresine bağlanır.
+// - Tüm mobil sayfalar (OffProductPage, ProductDetailsPage vb.) HttpClient'ı buradan alır.
+// ============================================================================
 internal static class ApiConfig
 {
     private const string ModeKey = "api-connection-mode-v1";
     public const string ModeEmulator = "emulator";
     public const string ModeUsbDevice = "usb";
 
+    // Cihazın fiziksel tablet mi yoksa emülatör mü olduğunu otomatik algılar.
     private static string DefaultMode =>
         DeviceInfo.Current.DeviceType == DeviceType.Virtual ? ModeEmulator : ModeUsbDevice;
 

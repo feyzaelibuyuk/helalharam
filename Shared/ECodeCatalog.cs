@@ -4,6 +4,11 @@ using System.Text.RegularExpressions;
 
 namespace HelalRehber.Shared;
 
+// ============================================================================
+// Ortak Katman (Shared): E-Kod Sözlüğü
+// Hem Web (BlazorApp1) hem Mobil (helalharam MAUI) projesi aynı dosyayı paylaşır (DRY prensibi).
+// 24 temel gıda katkı maddesinin (E120, E441, E471, E422, E920 vb.) kökeni, risk seviyesi ve kaynakları.
+// ============================================================================
 public sealed record ECodeEntry(
     string Code,
     string Name,
