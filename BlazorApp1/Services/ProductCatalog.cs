@@ -64,10 +64,22 @@ public static class CatalogSetup
 }
 
 // ============================================================================
+// OOP Soyutlama (Custom Interface): Ürün Kataloğu Sözleşmesi
+// Bağımlılık Enjeksiyonu (DI) ile Blazor sayfaları ve REST API uç noktaları
+// somut sınıf yerine bu arayüze bağımlıdır (Gevşek Bağlılık / Loose Coupling).
+// ============================================================================
+public interface IProductCatalog
+{
+    Task<List<ProductRecord>> SearchAsync(string? query, string? country = null, bool exactBarcode = false);
+    Task<ProductDetail?> GetDetailAsync(int id);
+}
+
+// ============================================================================
 // Ürün Kataloğu Servisi (Veritabanı Sorgulama ve Alternatif Öneri Mantığı)
+// OOP Arayüz Uygulama: IProductCatalog sözleşmesini uygular.
 // OOP Soyutlama & DI: Somut bağlantı yerine IDbContextFactory<AppDbContext> arayüzünü alır.
 // ============================================================================
-public sealed class ProductCatalog(IDbContextFactory<AppDbContext> factory)
+public sealed class ProductCatalog(IDbContextFactory<AppDbContext> factory) : IProductCatalog
 {
     public static bool ValidCountry(string? country) => string.IsNullOrWhiteSpace(country) ||
         (country.Trim().Length == 2 && country.Trim().All(c => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z'));

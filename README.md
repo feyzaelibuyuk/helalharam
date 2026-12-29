@@ -1,71 +1,93 @@
 # Helal Rehber — Helal mi?
 
-Gıda etiketlerini ve menüleri anlamaya yardımcı olan, geliştirme aşamasındaki bir öğrenci projesi. Android uygulaması **C# / .NET MAUI**, web arayüzü ve API **C# / ASP.NET Core Blazor** ile geliştirilir. Yerel çeviri motoru için ayrı bir Python servisi kullanılır; harita ve tarayıcı özelliklerinde küçük JavaScript köprüleri bulunur.
+Paketli gıda etiketlerini ve restoran menülerini **helal hassasiyeti, E-kod katkıları ve kişisel alerjenler** açısından analiz etmeye yardımcı olan çok platformlu (Web + Android Mobil) bir **C# / .NET 10** dönem projesidir.
 
-Proje şu anda ders sunumu ve portföy içindir. Herkese açık çalışan bir hizmet veya mağaza sürümü değildir. Mobil arayüz tasarımı geliştirilmektedir.
+- **Web & REST API (`BlazorApp1`):** C# / ASP.NET Core Blazor (Interactive Server) + Minimal REST API
+- **Android Mobil (`helalharam`):** C# / .NET MAUI (Android) — Samsung Galaxy Tab S9 FE üzerinde canlı test edilmiştir
+- **Veritabanı:** **Microsoft SQL Server Express (`.\SQLEXPRESS` → `HelalRehberDb`)** + **Entity Framework Core 10** *(taşınabilir test ortamları için otomatik SQLite yedeği korunur)*
+- **Ortak Katman (`Shared/`):** Web ve Mobil projeleri aynı E-kod, alerjen, favori, doğrulama ve 3 dil (`TR / EN / AR`) kurallarını paylaşır.
 
-## Mevcut özellikler
+---
 
-- Open Food Facts üzerinden gerçek barkod sorgulama; marka, kaynak, özgün içerik ve veri eksikliği gösterimi.
-- Android kamerayla barkod tarama; etiket/menü fotoğrafından OCR, okunan metni kontrol etme ve elle düzeltme.
-- Sınırlı içerik kuralları, kullanıcı alerjen/diyet tercihleri ve belirsizlik uyarıları.
-- Yerel OPUS-MT modeliyle İngilizce → Türkçe tam metin çevirisi; diğer dil çiftleri ayrıca kurulu yerel modellere bağlıdır.
-- Menüden işletmeye sorulabilecek sorular ve cihazın desteklediği dillerde seslendirme.
-- Harita/şehir araması; restoran bilgileri, kaynak ayrımı ve seyahat ekranı.
-- Cihaza/tarayıcıya özgü favoriler; topluluk gönderileri, oylama, bildirim ve yönetici incelemesi.
-- Bilgi düzeltme önerileri ve özel sertifika belgesi inceleme akışı. Belge incelemesi otomatik sertifika doğrulaması değildir.
+## Temel Özellikler
 
-Mobil alt sekmeler: **Katalog · Favoriler · Menü · Deneyimler · Profil**.
+- **Gerçek Barkod Sorgulama (Open Food Facts API v3.6):** Barkodla marka, ürün fotoğrafı, özgün içindekiler, alerjenler, sertifika durumu ve kaynak bağlantısı gösterimi (`IMemoryCache` + hız sınırı korumalı).
+- **Kamera Barkod Tarama & Otofokuslu Fotoğraftan Barkod Çözme:** Android cihazda `ZXing.Net.Maui` canlı tarama + net fotoğraf çekip `ZXing Bitmap` / `ML Kit OCR` + GS1 kontrol rakamı doğrulamalı barkod okuma.
+- **Etiket & Menü OCR + Satır Satır Helal / Haram Analizi:** Google ML Kit (Latin, Çince, Japonca, Korece, Devanagari) ile fotoğraf okuma; menülerde domuz/alkol/E120 içeren yemekleri **kırmızı (`⛔ HARAM / KISITLI`)**, et/jelatin/sos içerenleri **sarı (`⚠ ŞÜPHELİ · SOR`)**, riskli ifade rastlanmayanları **yeşil** kartlarla ayırma.
+- **14 Kurallı İçerik Motoru & Çevrimdışı E-Kod Sözlüğü (`/ecodes`):** `E120`, `E441`, `E471`, `E472`, `E422`, `E476`, `E481`, `E542`, `E627/631/635`, `E904`, `E920/921`, `E1510` dahil 24 katkı maddesi rehberi, olumsuzlama (`pork-free`, `domuz içermez`) koruması ve DHCE/IFANCA kaynak bağlantıları.
+- **Kişisel Alerjen & Diyet Profili (`/food-preferences`):** 14 alerjen grubu, glüten, laktoz, vejetaryen/vegan ve özel kaçınılan içerikler; barkod, ürün detayı, OCR ve menü ekranlarında otomatik uyarı kartları.
+- **10 Dilde Sesli Restoran Soru Kartları (`/questions`):** Türkçe, İngilizce, Arapça, Fransızca, Almanca, İtalyanca, İspanyolca, Japonca, Korece ve Çince sabit sorular; Web'de `SpeechSynthesis`, Android'de Samsung + Google TTS otomatik yedekli seslendirme.
+- **Harita ve Seyahat (`/travel`):** OpenStreetMap / Overpass API ve Leaflet ile seçili şehirde `diet:halal` etiketli mekan araması.
+- **Favoriler, Topluluk Oylaması & Yönetici İncelemesi:** Güvenli/Şüpheli kişisel favori listeleri, topluluk faydalı oy `%` oran çubuğu ve rozet kartları, düzeltme önerileri, geri bildirim, sertifika belge inceleme ve rol korumalı `/admin` paneli.
+- **3 Arayüz Dili:** Türkçe, English ve العربية (sağdan sola RTL destekli).
 
-## Kapsam ve doğruluk sınırları
+---
 
-Her barkodun veritabanında bulunması, her dilin çevrilmesi veya her fotoğrafın okunması garanti edilmez. OCR Latin, Çince, Japonca, Korece ve Devanagari yazı sistemleri için yapılandırılmıştır; tüm dünya alfabeleri desteklenmez. Arayüzdeki Türkçe/İngilizce/Arapça seçenekleri OCR ve çeviri dil kapsamından ayrıdır.
+## Nesne Tabanlı Programlama (OOP) & Mimari Özeti
 
-OCR/çeviri hatası veya eksik kaynak bilgisi içerik kaybına yol açabilir. Kullanıcı özgün etiketi ve okunan metni kontrol etmelidir. Riskli madde bulunamaması **helal sertifikası, kesin dini hüküm veya alerjen yokluğu** anlamına gelmez. Topluluk oyu ve harita etiketi de sertifika değildir. Yerel başlangıç ürün/restoran kayıtları açıkça **DEMO** olarak gösterilir.
+| OOP İlkesi | Projedeki Örnekler |
+|---|---|
+| **Sınıf & Nesne / DTO** | `BlazorApp1/Models/Product.cs`, `Restaurant.cs`, `CorrectionSubmission.cs`, `CommunityPost.cs` ve değişmez `record` DTO'lar (`OffProduct`, `IngredientAssessment`, `ECodeEntry`, `MenuLineFinding`) |
+| **Kapsülleme (Encapsulation)** | `OpenFoodFactsCatalog` (`private readonly SemaphoreSlim gate`, `Queue<DateTimeOffset> requests`), `TravelCatalog`, `helalharam/ApiConfig.cs` |
+| **Kalıtım (Inheritance)** | `AppDbContext : DbContext`, `OffProductPage : ContentPage`, `ProductDetailsPage : ContentPage`, `BarcodeScannerPage : ContentPage`, `QuestionCardsPage : ContentPage`, `TtsUtteranceListener : UtteranceProgressListener` |
+| **Çok Biçimlilik (Polymorphism / Override)** | `override OnModelCreating`, `override OnAppearing` / `OnDisappearing`, `override OnDone` / `OnError` / `OnStop` |
+| **Özel Arayüz (Interface) & Bağımlılık Enjeksiyonu (DI)** | Kendi tanımladığımız **`IProductCatalog`** (`ProductCatalog : IProductCatalog`) ve **`IRestaurantCatalog`** (`RestaurantCatalog : IRestaurantCatalog`) + .NET/Android arayüzleri (`IDbContextFactory<AppDbContext>`, `IHttpClientFactory`, `IMemoryCache`, `IAntiforgery`, `AndroidTts.IOnInitListener`) |
 
-## Proje yapısı
+---
+
+## Proje Yapısı
 
 | Klasör | İçerik |
-| --- | --- |
-| `helalharam/` | .NET MAUI Android istemcisi |
-| `BlazorApp1/` | Blazor web arayüzü, API ve SQLite |
-| `Shared/` | Paylaşılan modeller, kurallar ve metinler |
-| `tools/` | Yerel yönetici/çeviri kurulum araçları ve çeviri servisi |
-| `tests/` | C#, Python, JavaScript ve Android kontrol araçları |
-| `docs/` | Özellik kapsamı, kurulum ve ölçüm raporları |
+|---|---|
+| `BlazorApp1/` | ASP.NET Core Blazor Web arayüzü, Minimal REST API ve EF Core + SQL Server (`AppDbContext` — 12 tablo) |
+| `helalharam/` | .NET MAUI Android mobil istemcisi (5 sekme: Katalog · Favoriler · Menü · Deneyimler · Profil) |
+| `Shared/` | Web ve Mobil arasında paylaşılan modeller, E-kod sözlüğü, alerjen/favori kuralları ve TR/EN/AR metin kataloğu |
+| `tools/` | Yerel yönetici/çeviri kurulum araçları ve isteğe bağlı Python OPUS-MT çeviri servisi |
+| `tests/` | C#, Python, JavaScript ve Android doğrulama projeleri |
+| `docs/` | Savunma rehberi, sunum kontrol listesi, kurulum ve ölçüm dokümanları |
 
-## Yerel çalıştırma
+---
 
-.NET 10 SDK, MAUI/Android iş yükü, uygun Android SDK ve JDK kurulmuş olmalıdır. Android emülatörü için API 35 kullanılarak deneme yapılmıştır; iOS/Windows dağıtımı doğrulanmış değildir.
+## Kurulum ve Çalıştırma
 
-1. Depoyu klonlayıp `helalharam.slnx` çözümünü Visual Studio'da açın; NuGet paketlerini geri yükleyin.
-2. Web/API'yi başlatın:
+### Gereksinimler
+- **.NET 10 SDK** (MAUI Android iş yükü ile)
+- **Visual Studio 2022 / 2026**
+- **Microsoft SQL Server Express (`.\SQLEXPRESS`)** + **SSMS** *(SQL Server bağlantısı kaldırılırsa otomatik SQLite çalışır)*
 
-   ```text
+### 1. Web + REST API + SQL Server Başlatma
+1. `helalharam.slnx` çözümünü Visual Studio'da açın, başlangıç projesi olarak **`BlazorApp1`** seçip **`Ctrl + F5`** ile çalıştırın *(veya terminalden)*:
+   ```powershell
    dotnet run --project BlazorApp1/BlazorApp1.csproj --launch-profile http
    ```
+2. Tarayıcıda **`http://localhost:5088`** adresini açın.
+3. İlk çalıştırmada Entity Framework Core, `.\SQLEXPRESS` üzerinde **`HelalRehberDb`** veritabanını ve **12 ilişkisel tabloyu** (`Products`, `ProductMetadata`, `Restaurants`, `RestaurantMetadata`, `CorrectionSubmissions`, `CorrectionReviews`, `FeedbackSubmissions`, `CertificateEvidence`, `CertificateEvidenceReviews`, `CommunityPosts`, `CommunityVotes`, `CommunityDecisions`) otomatik oluşturur. SSMS'ten `localhost\SQLEXPRESS` (Windows Authentication) ile bağlanıp tabloları canlı inceleyebilirsiniz.
 
-   Yerel web: `http://localhost:5088`. SQLite veritabanı ilk çalıştırmada oluşturulur.
-3. Android emülatörünü açın. Visual Studio'da `helalharam` projesini başlangıç projesi, çalışan Android emülatörünü hedef seçip çalıştırın. Emülatör API'ye `http://10.0.2.2:5088` üzerinden ulaşır. Bu adres fiziksel telefonda kullanılamaz.
-4. Yönetici ekranı isteğe bağlıdır; varsayılan parola yoktur. Yerel kurulum için [yönetici yönergesi](docs/YONETIM_INCELEME.md).
-5. Çeviri isteğe bağlıdır. Git klonlamak Python ortamını veya model ağırlıklarını getirmez. [OPUS kurulumu ve kapsamı](docs/OPUS_ENTEGRASYON.md), [model denemesi](docs/OPUS_MODEL_DENEMESI.md). Ortam/model kurulduktan sonra `start-opus-translation.cmd` kullanılır. Motor kapalıysa çeviri başarı sonucu üretmez.
+### 2. Android Tablet / Emülatör Bağlantısı
+- **Fiziksel Android Tablet (USB):** Tableti USB hata ayıklama açık bağlayın ve köprüyü açın:
+  ```powershell
+  & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:5088 tcp:5088
+  ```
+  `ApiConfig.cs` fiziksel cihazı otomatik algılayıp `http://127.0.0.1:5088/` adresine bağlanır.
+- **Android Emülatör:** Otomatik olarak `http://10.0.2.2:5088/` adresini kullanır.
 
-Kamera/OCR cihazda, OFF ve harita dış bağlantıyla, bazı mobil ekranlar ise çalışan web/API ile işler. Çalıştırma ayrıntıları: [Android test sürümü](docs/ANDROID_TEST.md), [web yayın hazırlığı](docs/WEB_YAYIN.md).
+### 3. İsteğe Bağlı Servisler
+- **Yönetici Paneli (`/admin`):** Varsayılan parola içermez; kurulum için [docs/YONETIM_INCELEME.md](docs/YONETIM_INCELEME.md).
+- **Yerel OPUS-MT Çeviri (`http://127.0.0.1:5002`):** Kurulum için [docs/OPUS_ENTEGRASYON.md](docs/OPUS_ENTEGRASYON.md).
 
-## Doğrulama ve geliştirme durumu
+---
 
-Otomatik kontroller tek başına bütün mobil dokunma akışlarının doğrulandığı anlamına gelmez. OCR için sentetik bozulmuş görsellerle ölçümler vardır; bunlar gerçek kamera/ışık ortamlarının tamamını kapsamaz. Çeviri örnekleri genel doğruluk garantisi değildir.
+## Kapsam ve Doğruluk Sınırları
 
-- [OCR koşul ölçümleri](docs/OCR_KOSUL_TESTI.md) · [isteğe bağlı kontrast](docs/OCR_KONTRAST.md)
-- [Çeviri entegrasyonu ve ölçümler](docs/OPUS_ENTEGRASYON.md)
-- [Mobil gezinme](docs/MOBIL_GEZINME.md) · [UI çizim rehberi](docs/UI_CIZIM_REHBERI.md)
-- [Gizlilik ve kullanım sınırları](docs/HATA_GIZLILIK.md)
-- [Sunum kontrol listesi](docs/SUNUM_KONTROL_LISTESI.md)
+Uygulama **helal sertifikası, kesin dini hüküm (fetva) veya alerjen yokluğu garantisi vermez**. Etiket/menü metinlerindeki riskli ifadeleri kaynaklarıyla (DHCE, IFANCA, EFSA) gösterir; yerel başlangıç kayıtları açıkça **DEMO** olarak işaretlidir.
 
-## Kaynaklar ve kullanım hakları
+---
 
-Open Food Facts, OpenStreetMap, GeoNames ve kullanılan kütüphane/model lisansları: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Harici veriler kendi lisanslarına tabidir.
+## Dokümantasyon
 
-Copyright © 2026 Feyza Elibüyük. Projeye özgü kod için şu anda genel bir açık kaynak kullanım lisansı verilmemiştir; hakları saklıdır. Bu bildirim üçüncü taraf bileşenlerinin lisanslarını veya GitHub koşullarının sağladığı hakları değiştirmez. Public kaynak görünürlüğü MIT gibi bir lisans verildiği anlamına gelmez.
+- [Hoca Kod Savunma Rehberi](docs/HOCA_SAVUNMA_REHBERI.md)
+- [Sunum Kontrol Listesi](docs/SUNUM_KONTROL_LISTESI.md)
+- [Android Test Sürümü](docs/ANDROID_TEST.md) · [Web Yayın Hazırlığı](docs/WEB_YAYIN.md)
+- [Gizlilik ve Kullanım Sınırları](docs/HATA_GIZLILIK.md) · [Güvenlik Politikası](SECURITY.md) · [Üçüncü Taraf Lisansları](THIRD_PARTY_NOTICES.md)
 
-[Güvenlik ve hassas veri](SECURITY.md) · [Public paylaşım kontrolü](docs/PUBLIC_PAYLASIM.md)
+Copyright © 2026 Feyza Elibüyük.

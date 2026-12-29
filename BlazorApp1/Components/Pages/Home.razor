@@ -3,9 +3,9 @@
 @using BlazorApp1.Data
 @using BlazorApp1.Models
 @using BlazorApp1.Services
-@inject ProductCatalog Catalog
+@inject IProductCatalog Catalog
 @using Microsoft.EntityFrameworkCore
-@inject RestaurantCatalog Restaurants
+@inject IRestaurantCatalog Restaurants
 
 <PageTitle>@Ui.T("homePageTitle")</PageTitle>
 

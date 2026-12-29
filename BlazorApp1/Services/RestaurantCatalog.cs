@@ -8,7 +8,14 @@ public sealed record RestaurantRecord(int Id, string Name, string Dish, string P
     string Questions, string InformationSource, string CountryCode, string City, string Branch,
     string Language, string ConfirmedIngredients, bool IsDemo, DateTime? LastCheckedUtc);
 public sealed record DishDetail(RestaurantRecord Restaurant, string Questions, string Note);
-public sealed class RestaurantCatalog(IDbContextFactory<AppDbContext> factory)
+// OOP Soyutlama (Custom Interface): Restoran ve yemek kataloğu sözleşmesi.
+public interface IRestaurantCatalog
+{
+    Task<List<RestaurantRecord>> SearchAsync(string? query, string? city);
+    Task<DishDetail?> GetAsync(int id);
+}
+
+public sealed class RestaurantCatalog(IDbContextFactory<AppDbContext> factory) : IRestaurantCatalog
 {
     public static async Task InitializeAsync(AppDbContext db)
     {

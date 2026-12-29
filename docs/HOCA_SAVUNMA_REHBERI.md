@@ -115,10 +115,11 @@ Hoca **"OOP prensiplerini projenin neresinde kullandın?"** diye sorduğunda şu
    - `helalharam/OffProductPage.cs` ve `QuestionCardsPage.cs`: `protected override async void OnAppearing()` / `protected override void OnDisappearing()` — sayfa açılıp kapanırken otomatik veri yükleme ve ses motorunu kapatma davranışı.
    - `helalharam/QuestionCardsPage.cs`: `override void OnDone`, `OnError`, `OnStop`.
 
-5. **Soyutlama, Arayüzler ve Bağımlılık Enjeksiyonu (Abstraction / Interfaces & DI):**
-   - `BlazorApp1/Program.cs`: `AddScoped<ProductCatalog>()`, `AddSingleton<OpenFoodFactsCatalog>()` ile servisler DI konteynerine kaydedilir.
-   - `BlazorApp1/Services/ProductCatalog.cs` ve `OpenFoodFactsCatalog.cs`: Somut sınıf yerine **`IDbContextFactory<AppDbContext>`**, **`IHttpClientFactory`**, **`IMemoryCache`** arayüzleri üzerinden çalışır. Böylece veritabanı (SQLite ↔ SQL Server) değiştiğinde servis kodları değişmeden çalışır!
-   - `helalharam/QuestionCardsPage.cs`: `TtsInitListener : AndroidTts.IOnInitListener` arayüz uygulaması.
+5. **Soyutlama, Özel Arayüzler (Custom Interfaces) ve Bağımlılık Enjeksiyonu (DI):**
+   - **Kendi tanımladığımız arayüzler:** `BlazorApp1/Services/ProductCatalog.cs` içinde **`IProductCatalog`** (`ProductCatalog : IProductCatalog`) ve `BlazorApp1/Services/RestaurantCatalog.cs` içinde **`IRestaurantCatalog`** (`RestaurantCatalog : IRestaurantCatalog`).
+   - `BlazorApp1/Program.cs`: `AddScoped<IProductCatalog>(...)` ve `AddScoped<IRestaurantCatalog>(...)` ile DI konteynerine kaydedilir; hem REST API uç noktaları hem de `Home.razor` (`@inject IProductCatalog Catalog`) ve `ProductDetails.razor` somut sınıf yerine bu arayüzlere bağımlıdır!
+   - Ayrıca hazır .NET/Android arayüzleri: **`IDbContextFactory<AppDbContext>`**, **`IHttpClientFactory`**, **`IMemoryCache`**, **`IAntiforgery`** ve `helalharam/QuestionCardsPage.cs` içinde `TtsInitListener : AndroidTts.IOnInitListener`.
+   - Bu sayede veritabanı (SQLite ↔ SQL Server) değiştiğinde servis ve sayfa kodları değişmeden çalışır!
 
 ---
 

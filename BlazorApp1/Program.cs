@@ -51,9 +51,12 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 // --- BAĞIMLILIK ENJEKSİYONU (DEPENDENCY INJECTION) ---
-// Servisler somut sınıflara sıkı bağlanmadan DI konteynerine kaydedilir (Scoped / Singleton yaşam döngüleri).
+// Servisler somut sınıflara sıkı bağlanmadan özel arayüzler (IProductCatalog, IRestaurantCatalog)
+// üzerinden DI konteynerine kaydedilir (Scoped / Singleton yaşam döngüleri).
 builder.Services.AddScoped<ProductCatalog>();
+builder.Services.AddScoped<IProductCatalog>(sp => sp.GetRequiredService<ProductCatalog>());
 builder.Services.AddScoped<RestaurantCatalog>();
+builder.Services.AddScoped<IRestaurantCatalog>(sp => sp.GetRequiredService<RestaurantCatalog>());
 builder.Services.AddScoped<CorrectionService>();
 builder.Services.AddScoped<FeedbackService>();
 builder.Services.AddScoped<WebUi>();
@@ -311,11 +314,11 @@ app.MapPost("/api/corrections", async (CorrectionInput input, CorrectionService 
 }).RequireRateLimiting("correction-posts");
 
 // Yerel katalog ürünleri arama, barkodla bulma, içerik analizi ve Open Food Facts sorgusu
-app.MapGet("/api/products", async (ProductCatalog catalog, string? q, string? country) =>
+app.MapGet("/api/products", async (IProductCatalog catalog, string? q, string? country) =>
     !ProductCatalog.ValidCountry(country) ? Results.BadRequest("İki harfli ülke kodu kullanın (TR, DE gibi).") :
     Results.Ok(await catalog.SearchAsync(q, country)));
 
-app.MapGet("/api/products/by-barcode/{barcode}", async (ProductCatalog catalog, string barcode, string? country) =>
+app.MapGet("/api/products/by-barcode/{barcode}", async (IProductCatalog catalog, string barcode, string? country) =>
     !ProductCatalog.ValidCountry(country) ? Results.BadRequest("İki harfli ülke kodu kullanın (TR, DE gibi).") :
     Results.Ok(await catalog.SearchAsync(barcode, country, exactBarcode: true)));
 
@@ -333,11 +336,11 @@ app.MapGet("/api/off/products/{barcode}", async (OpenFoodFactsCatalog catalog, s
     });
 });
 
-app.MapGet("/api/products/{id:int}", async (ProductCatalog catalog, int id) =>
+app.MapGet("/api/products/{id:int}", async (IProductCatalog catalog, int id) =>
     await catalog.GetDetailAsync(id) is { } detail ? Results.Ok(detail) : Results.NotFound());
-app.MapGet("/api/restaurants", async (RestaurantCatalog catalog, string? q, string? city) =>
+app.MapGet("/api/restaurants", async (IRestaurantCatalog catalog, string? q, string? city) =>
     Results.Ok(await catalog.SearchAsync(q, city)));
-app.MapGet("/api/restaurants/{id:int}", async (RestaurantCatalog catalog, int id) =>
+app.MapGet("/api/restaurants/{id:int}", async (IRestaurantCatalog catalog, int id) =>
     await catalog.GetAsync(id) is { } detail ? Results.Ok(detail) : Results.NotFound());
 
 // Configure the HTTP request pipeline.
