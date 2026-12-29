@@ -1,6 +1,13 @@
 ﻿@inherits LayoutComponentBase
+@inject IHttpContextAccessor HttpContextAccessor
 
-<div class="page">
+@{
+    var ua = HttpContextAccessor.HttpContext?.Request.Headers.UserAgent.ToString() ?? "";
+    var isMobileWebView = ua.Contains("HelalRehber-StudentDemo", StringComparison.OrdinalIgnoreCase)
+        || (ua.Contains("Android", StringComparison.OrdinalIgnoreCase) && ua.Contains("; wv)", StringComparison.OrdinalIgnoreCase));
+}
+
+<div class="page @(isMobileWebView ? "embedded-webview" : "")">
     <div class="sidebar">
         <NavMenu />
     </div>

@@ -39,13 +39,13 @@ a:hover { color: var(--hr-emerald); }
 main { width: 100%; min-width: 0; }
 .content { padding: 0 !important; }
 
-/* --- Üst Koyu Zümrüt Yardımcı Çubuk (Utility Bar) --- */
+/* --- Üst Koyu Zümrüt Yardımcı Çubuk (İnce Tek Satır Utility Bar) --- */
 .top-row.utility-bar {
     background: linear-gradient(90deg, #0b2c1f 0%, #103c2a 100%);
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    padding: 8px 24px;
+    padding: 5px 18px;
     height: auto !important;
-    min-height: 46px;
+    min-height: 36px;
 }
 .utility-inner {
     max-width: 1200px;
@@ -53,24 +53,43 @@ main { width: 100%; min-width: 0; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
+    gap: 10px;
+    flex-wrap: nowrap;
 }
 .utility-links {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
 }
+.utility-links::-webkit-scrollbar { display: none; }
 .utility-links a {
     color: rgba(236, 248, 241, 0.88);
     text-decoration: none;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
-    padding: 5px 10px;
+    padding: 4px 8px;
     border-radius: 999px;
     background: transparent;
     white-space: nowrap;
+}
+/* Mobil uygulama içi WebView'da (Harita & Topluluk) masaüstü üst barlarını gizle */
+.embedded-webview .top-row.utility-bar,
+.embedded-webview .topbar {
+    display: none !important;
+}
+.embedded-webview .app-shell {
+    padding: 10px 14px 24px !important;
+}
+.embedded-webview .hero {
+    padding: 16px 18px !important;
+    margin-bottom: 14px !important;
+}
+.embedded-webview .hero h1 {
+    font-size: 22px !important;
+    margin: 6px 0 !important;
 }
 .utility-links a:hover {
     color: #ffffff;
