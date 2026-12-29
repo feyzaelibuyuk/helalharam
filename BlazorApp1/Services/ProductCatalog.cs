@@ -63,8 +63,22 @@ public static class CatalogSetup
     }
 }
 
+// Yönetici Ürün Ekleme / Güncelleme formu için veri taşıma modeli (DTO)
+public sealed class ProductEditInput
+{
+    public string Name { get; set; } = "";
+    public string Brand { get; set; } = "";
+    public string Barcode { get; set; } = "";
+    public string Category { get; set; } = "";
+    public string CountryCode { get; set; } = "TR";
+    public string Ingredients { get; set; } = "";
+    public string Assessment { get; set; } = "Bilgi bekleniyor";
+    public string Note { get; set; } = "";
+    public string Source { get; set; } = "Yönetici demo kaydı; resmî sertifika değildir.";
+}
+
 // ============================================================================
-// OOP Soyutlama (Custom Interface): Ürün Kataloğu Sözleşmesi
+// OOP Soyutlama (Custom Interface): Ürün Kataloğu Sözleşmesi (CRUD)
 // Bağımlılık Enjeksiyonu (DI) ile Blazor sayfaları ve REST API uç noktaları
 // somut sınıf yerine bu arayüze bağımlıdır (Gevşek Bağlılık / Loose Coupling).
 // ============================================================================
@@ -72,6 +86,9 @@ public interface IProductCatalog
 {
     Task<List<ProductRecord>> SearchAsync(string? query, string? country = null, bool exactBarcode = false);
     Task<ProductDetail?> GetDetailAsync(int id);
+    Task<int> CreateAsync(ProductEditInput input);
+    Task<bool> UpdateAsync(int id, ProductEditInput input);
+    Task<bool> DeleteAsync(int id);
 }
 
 // ============================================================================
@@ -139,5 +156,87 @@ public sealed class ProductCatalog(IDbContextFactory<AppDbContext> factory) : IP
             ? "Demo alternatifleri gerçek ürün tavsiyesi değildir. Henüz doğrulanmış katalog bağlantısı yok."
             : alternatives.Count == 0 ? "Bu kategori ve ülke için doğrulanmış uygun alternatif bulunamadı."
             : "Alternatifler seçili helal profili için kayıtlı değerlendirmelere dayanır; sertifika yerine geçmez.");
+    }
+
+    // SQL INSERT: Products ve ilişkili ProductMetadata tablolarına yeni ürün ekler.
+    public async Task<int> CreateAsync(ProductEditInput input)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var product = new Product
+        {
+            Name = input.Name.Trim(),
+            Brand = input.Brand.Trim(),
+            Barcode = input.Barcode.Trim(),
+            Ingredients = input.Ingredients.Trim(),
+            Assessment = string.IsNullOrWhiteSpace(input.Assessment) ? "Bilgi bekleniyor" : input.Assessment.Trim(),
+            Note = input.Note.Trim(),
+            Source = string.IsNullOrWhiteSpace(input.Source) ? "Yönetici demo kaydı; resmî sertifika değildir." : input.Source.Trim()
+        };
+        db.Products.Add(product);
+        await db.SaveChangesAsync();
+
+        var country = ValidCountry(input.CountryCode) ? input.CountryCode.Trim().ToUpperInvariant() : "TR";
+        db.ProductMetadata.Add(new ProductMetadata
+        {
+            ProductId = product.Id,
+            Category = input.Category.Trim(),
+            CountryCode = country.Length == 0 ? "TR" : country,
+            IngredientsLanguage = "tr",
+            OriginalIngredients = product.Ingredients,
+            IsDemo = true
+        });
+        await db.SaveChangesAsync();
+        return product.Id;
+    }
+
+    // SQL UPDATE: Mevcut ürün kaydını ve metadata bilgilerini günceller.
+    public async Task<bool> UpdateAsync(int id, ProductEditInput input)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == id);
+        if (product is null) return false;
+
+        product.Name = input.Name.Trim();
+        product.Brand = input.Brand.Trim();
+        product.Barcode = input.Barcode.Trim();
+        product.Ingredients = input.Ingredients.Trim();
+        product.Assessment = string.IsNullOrWhiteSpace(input.Assessment) ? "Bilgi bekleniyor" : input.Assessment.Trim();
+        product.Note = input.Note.Trim();
+        product.Source = string.IsNullOrWhiteSpace(input.Source) ? product.Source : input.Source.Trim();
+
+        var country = ValidCountry(input.CountryCode) ? input.CountryCode.Trim().ToUpperInvariant() : "TR";
+        var meta = await db.ProductMetadata.SingleOrDefaultAsync(m => m.ProductId == id);
+        if (meta is null)
+        {
+            db.ProductMetadata.Add(new ProductMetadata
+            {
+                ProductId = id,
+                Category = input.Category.Trim(),
+                CountryCode = country.Length == 0 ? "TR" : country,
+                IngredientsLanguage = "tr",
+                OriginalIngredients = product.Ingredients,
+                IsDemo = true
+            });
+        }
+        else
+        {
+            meta.Category = input.Category.Trim();
+            meta.CountryCode = country.Length == 0 ? "TR" : country;
+            meta.OriginalIngredients = product.Ingredients;
+        }
+
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    // SQL DELETE: Ürünü siler (ProductMetadata Foreign Key ON DELETE CASCADE ile otomatik silinir).
+    public async Task<bool> DeleteAsync(int id)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        var product = await db.Products.SingleOrDefaultAsync(p => p.Id == id);
+        if (product is null) return false;
+        db.Products.Remove(product);
+        await db.SaveChangesAsync();
+        return true;
     }
 }

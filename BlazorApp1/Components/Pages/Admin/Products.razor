@@ -1,0 +1,262 @@
+@page "/admin/products"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@attribute [Authorize(Policy = "Admin")]
+@inject IProductCatalog Catalog
+
+<PageTitle>Ürün Yönetimi (CRUD) | Helal Rehber</PageTitle>
+
+<main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction">
+    <header class="topbar">
+        <a dir="ltr" class="brand" href="/admin" data-enhance-nav="false">
+            <img src="logo.png" alt="Helal Rehber" class="brand-logo-img" />
+            <span>← Yönetim Paneline Dön</span>
+        </a>
+        <div class="topbar-nav">
+            <a href="/" data-enhance-nav="false">🏠 Ana Sayfa</a>
+            <a href="/admin" data-enhance-nav="false">📋 İnceleme Kuyruğu</a>
+        </div>
+        <span class="beta-pill">🗄️ SQL Server CRUD</span>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> VERİTABANI YÖNETİMİ · CREATE · READ · UPDATE · DELETE</div>
+        <h1>Ürün Kataloğu Yönetimi</h1>
+        <p>Buradan yaptığınız ekleme, güncelleme ve silme işlemleri doğrudan <strong>SQL Server (<code>HelalRehberDb · dbo.Products</code> ve <code>dbo.ProductMetadata</code>)</strong> tablolarına yansır.</p>
+    </section>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <p role="status">@statusMessage</p>
+    }
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p role="alert">@errorMessage</p>
+    }
+
+    <section class="split-page-grid" style="margin-bottom:28px">
+        <div class="form-card">
+            <h2 style="margin:0">@(editingId is null ? "➕ Yeni Ürün Ekle (INSERT)" : $"✏️ Ürün #{editingId} Düzenle (UPDATE)")</h2>
+
+            <label for="prod-name">Ürün Adı *</label>
+            <input id="prod-name" @bind="form.Name" maxlength="160" placeholder="Örn: Örnek Fındıklı Gofret" />
+
+            <div class="inline-row">
+                <div style="flex:1;min-width:150px">
+                    <label for="prod-brand">Marka *</label>
+                    <input id="prod-brand" @bind="form.Brand" maxlength="120" placeholder="Örn: Örnek Marka" />
+                </div>
+                <div style="flex:1;min-width:150px">
+                    <label for="prod-barcode">Barkod *</label>
+                    <input id="prod-barcode" dir="ltr" @bind="form.Barcode" maxlength="40" placeholder="Örn: 8690000000999" />
+                </div>
+            </div>
+
+            <div class="inline-row">
+                <div style="flex:1;min-width:150px">
+                    <label for="prod-cat">Kategori</label>
+                    <input id="prod-cat" @bind="form.Category" maxlength="80" placeholder="Örn: Çikolata, Yoğurt, Kraker" />
+                </div>
+                <div style="flex:0.6;min-width:100px">
+                    <label for="prod-country">Ülke (2 harf)</label>
+                    <input id="prod-country" dir="ltr" @bind="form.CountryCode" maxlength="2" placeholder="TR" />
+                </div>
+            </div>
+
+            <label for="prod-assessment">Ön Değerlendirme Durumu</label>
+            <select id="prod-assessment" @bind="form.Assessment">
+                <option value="Bilgi bekleniyor">Bilgi bekleniyor</option>
+                <option value="Şüpheli gıda">Şüpheli gıda</option>
+                <option value="Yetersiz bilgi">Yetersiz bilgi</option>
+                <option value="Seçilen profile göre uygun değil">Seçilen profile göre uygun değil</option>
+            </select>
+
+            <label for="prod-ingredients">İçindekiler *</label>
+            <textarea id="prod-ingredients" @bind="form.Ingredients" rows="3" maxlength="2000" placeholder="Örn: Buğday unu, şeker, bitkisel yağ, fındık, soya lesitini."></textarea>
+
+            <label for="prod-note">Açıklama / Risk Notu</label>
+            <textarea id="prod-note" @bind="form.Note" rows="2" maxlength="1000" placeholder="Örn: Demo kayıt; üretici etiketi kontrol edilmelidir."></textarea>
+
+            <label for="prod-source">Kaynak Bilgisi</label>
+            <input id="prod-source" @bind="form.Source" maxlength="300" />
+
+            <div class="inline-row" style="margin-top:6px">
+                <button type="button" class="search-button" @onclick="SaveAsync" disabled="@busy">
+                    @(editingId is null ? "➕ Veritabanına Ekle (INSERT)" : "💾 Değişiklikleri Kaydet (UPDATE)")
+                </button>
+                @if (editingId is not null)
+                {
+                    <button type="button" class="fav-btn-secondary" @onclick="ResetForm" disabled="@busy">İptal</button>
+                }
+            </div>
+        </div>
+
+        <aside class="form-side-card">
+            <h3>SSMS Canlı Kontrol</h3>
+            <div class="side-step-item">
+                <div class="side-step-num">1</div>
+                <p>Formu doldurup <strong>Ekle</strong>'ye basın → SSMS'te <code>SELECT * FROM dbo.Products</code> çalıştırıp yeni satırı görün.</p>
+            </div>
+            <div class="side-step-item">
+                <div class="side-step-num">2</div>
+                <p>Aşağıdaki listeden <strong>Düzenle</strong>'ye basıp adı/notu değiştirin ve <strong>Kaydet</strong>'e basın → SSMS'te <strong>F5</strong> ile güncellendiğini görün.</p>
+            </div>
+            <div class="side-step-item">
+                <div class="side-step-num">3</div>
+                <p><strong>Sil</strong>'e basın → <code>dbo.Products</code> ve ilişkili <code>dbo.ProductMetadata</code> kaydı <code>ON DELETE CASCADE</code> ile anında silinir.</p>
+            </div>
+        </aside>
+    </section>
+
+    <section class="catalog-section">
+        <div class="section-heading">
+            <div>
+                <div class="section-kicker">VERİTABANI KAYITLARI (READ)</div>
+                <h2>Kayıtlı Ürünler (@items.Count)</h2>
+            </div>
+        </div>
+
+        @if (items.Count == 0)
+        {
+            <div class="empty-state">Veritabanında kayıtlı ürün yok.</div>
+        }
+        else
+        {
+            <div class="card-grid">
+                @foreach (var item in items)
+                {
+                    <article class="info-card">
+                        <div class="card-top">
+                            <span class="ecode-code">#@item.Id</span>
+                            <span class="status status-review">@item.Assessment</span>
+                        </div>
+                        <div class="product-brand">@item.Brand · @item.Category · @item.Barcode</div>
+                        <h3>@item.Name</h3>
+                        <p class="ingredients">@item.Ingredients</p>
+                        @if (!string.IsNullOrWhiteSpace(item.Note))
+                        {
+                            <div class="card-note"><span>ⓘ</span> @item.Note</div>
+                        }
+                        <div class="inline-row" style="margin-top:14px">
+                            <button type="button" style="flex:1" @onclick="() => StartEdit(item)" disabled="@busy">✏️ Düzenle</button>
+                            <button type="button" class="btn-danger-soft" @onclick="() => DeleteAsync(item)" disabled="@busy">🗑️ Sil</button>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</main>
+
+@code {
+    private List<ProductRecord> items = [];
+    private ProductEditInput form = new();
+    private int? editingId;
+    private bool busy;
+    private string? statusMessage;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync() => await ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        items = await Catalog.SearchAsync(null);
+    }
+
+    private void StartEdit(ProductRecord item)
+    {
+        editingId = item.Id;
+        errorMessage = null;
+        statusMessage = $"Ürün #{item.Id} düzenleme için yukarıdaki forma yüklendi.";
+        form = new ProductEditInput
+        {
+            Name = item.Name,
+            Brand = item.Brand,
+            Barcode = item.Barcode,
+            Category = item.Category,
+            CountryCode = string.IsNullOrWhiteSpace(item.CountryCode) ? "TR" : item.CountryCode,
+            Ingredients = item.Ingredients,
+            Assessment = item.Assessment,
+            Note = item.Note,
+            Source = item.Source
+        };
+    }
+
+    private void ResetForm()
+    {
+        editingId = null;
+        errorMessage = null;
+        form = new ProductEditInput();
+    }
+
+    private async Task SaveAsync()
+    {
+        errorMessage = null;
+        statusMessage = null;
+        if (string.IsNullOrWhiteSpace(form.Name) || string.IsNullOrWhiteSpace(form.Brand) ||
+            string.IsNullOrWhiteSpace(form.Barcode) || string.IsNullOrWhiteSpace(form.Ingredients))
+        {
+            errorMessage = "Ürün adı, marka, barkod ve içindekiler alanları zorunludur.";
+            return;
+        }
+        if (!ProductCatalog.ValidCountry(form.CountryCode))
+        {
+            errorMessage = "Ülke kodu 2 harfli olmalıdır (örn: TR, DE).";
+            return;
+        }
+
+        busy = true;
+        try
+        {
+            if (editingId is null)
+            {
+                var newId = await Catalog.CreateAsync(form);
+                statusMessage = $"✓ Yeni ürün SQL Server (dbo.Products) tablosuna eklendi (Id: #{newId}).";
+                ResetForm();
+            }
+            else
+            {
+                var updated = await Catalog.UpdateAsync(editingId.Value, form);
+                statusMessage = updated
+                    ? $"✓ Ürün #{editingId.Value} SQL Server (dbo.Products) tablosunda güncellendi."
+                    : "Kayıt bulunamadı.";
+                ResetForm();
+            }
+            await ReloadAsync();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Veritabanı işlemi sırasında bir hata oluştu.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task DeleteAsync(ProductRecord item)
+    {
+        errorMessage = null;
+        statusMessage = null;
+        busy = true;
+        try
+        {
+            var deleted = await Catalog.DeleteAsync(item.Id);
+            if (editingId == item.Id) ResetForm();
+            statusMessage = deleted
+                ? $"✓ Ürün #{item.Id} ({item.Name}) SQL Server (dbo.Products + ProductMetadata) tablosundan silindi."
+                : "Kayıt bulunamadı.";
+            await ReloadAsync();
+        }
+        catch (Exception)
+        {
+            errorMessage = "Silme işlemi sırasında bir hata oluştu.";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

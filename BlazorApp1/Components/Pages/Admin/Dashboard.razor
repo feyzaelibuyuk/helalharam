@@ -8,9 +8,12 @@
 @inject IHttpContextAccessor Context
 <PageTitle>@Ui.T("submissionManagement") | Helal mi?</PageTitle>
 <main class="app-shell" lang="@Ui.Language" dir="@Ui.Direction"><header class="topbar"><a class="brand" href="/" data-enhance-nav="false">@Ui.T("backCatalog")</a><span class="beta-pill">@Ui.T("submissionManagement")</span><form method="post" action="/admin/signout" data-enhance="false"><AntiforgeryToken /><button type="submit">@Ui.T("signOut")</button></form></header>
-<p><a href="/admin/feedback" data-enhance-nav="false">@Ui.T("userFeedback")</a></p>
-<p><a href="/admin/certificates" data-enhance-nav="false">@Ui.T("reviewCertificates")</a></p>
-<p><a href="/admin/community" data-enhance-nav="false">@Ui.T("reviewCommunity")</a></p>
+<div class="filter-chips" style="margin-bottom:18px">
+    <a class="filter-chip active" href="/admin/products" data-enhance-nav="false">📦 Ürün Yönetimi (Ekle / Güncelle / Sil)</a>
+    <a class="filter-chip" href="/admin/feedback" data-enhance-nav="false">💬 @Ui.T("userFeedback")</a>
+    <a class="filter-chip" href="/admin/certificates" data-enhance-nav="false">📜 @Ui.T("reviewCertificates")</a>
+    <a class="filter-chip" href="/admin/community" data-enhance-nav="false">👥 @Ui.T("reviewCommunity")</a>
+</div>
 <section class="hero"><h1>@Ui.T("dashboardTitle")</h1><p>@Ui.T("adminDecisionNote")</p></section>
 @if (queue is not null) {
 <section class="catalog-section"><p>@Ui.F("queueCounts",queue.Pending,queue.NeedsInfo,queue.Accepted,queue.Rejected)</p>
